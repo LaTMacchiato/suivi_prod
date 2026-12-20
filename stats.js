@@ -19,6 +19,15 @@
         'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'
     ];
 
+    const MOIS_MOBILES = [
+        'Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun',
+        'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'
+    ];
+
+    const MQ_MOBILE = window.matchMedia('(max-width: 680px)');
+    const estViewportMobile = () => MQ_MOBILE.matches;
+    const NIVEAUX_ZOOM = [1, 1.5, 2, 3];
+
     let donneesGlobales = null;
     let anneesDisponiblesCache = [];
     let anneeEnCoursDonnees = new Date().getFullYear();
@@ -27,8 +36,45 @@
     let centraleChoisie = '';
     let modeGraphique = 'mensuel'; // 'mensuel' | 'cumule' | 'ecarts'
     let modeTriClassement = 'evol'; // 'evol' | 'prod'
+    let zoomGraphiqueIdx = 0;
     let selecteursInitialises = false;
     let contexteGraphique = null;
+
+    function collecterNomsCentrales(data) {
+        const nomsActifs = new Set(Object.keys(data.production_par_centrale_twh || {}));
+        const tousSet = new Set(nomsActifs);
+        Object.values(data.historique_annuel || {}).forEach((hist) => {
+            Object.keys((hist && hist.production_par_centrale_twh) || {}).forEach((nom) => {
+                tousSet.add(nom);
+            });
+        });
+        return {
+            tousNoms: Array.from(tousSet).sort((a, b) => a.localeCompare(b, 'fr')),
+            nomsActifs
+        };
+    }
+
+    function appliquerZoomGraphique() {
+        const wrapper = document.getElementById('chart-svg-wrapper');
+        const svg = wrapper ? wrapper.querySelector('svg') : null;
+        const btnOut = document.getElementById('btn-zoom-out');
+        const btnReset = document.getElementById('btn-zoom-reset');
+        const btnIn = document.getElementById('btn-zoom-in');
+        const facteur = NIVEAUX_ZOOM[zoomGraphiqueIdx] || 1;
+
+        if (svg) {
+            svg.style.width = facteur > 1 ? `${facteur * 100}%` : '100%';
+        }
+        if (wrapper) {
+            wrapper.classList.toggle('is-zoomed', facteur > 1);
+        }
+        if (btnReset) {
+            btnReset.textContent = `${String(facteur).replace('.', ',')}×`;
+            btnReset.setAttribute('aria-label', `Zoom actuel ${String(facteur).replace('.', ',')}×, réinitialiser à 1×`);
+        }
+        if (btnOut) btnOut.disabled = zoomGraphiqueIdx === 0;
+        if (btnIn) btnIn.disabled = zoomGraphiqueIdx >= NIVEAUX_ZOOM.length - 1;
+    }
 
     function anneesComparablesPour(an) {
         return anneesDisponiblesCache.filter((a) => Number(a) !== Number(an));
@@ -258,9 +304,7 @@
 
         if (!selectCentrale || !selectAnneeAnalysee || !selectAnneeRef) return;
 
-        const histCours = (data.historique_annuel && data.historique_annuel[String(anneeAnalysee)]) || {};
-        const centralesMap = data.production_par_centrale_twh || histCours.production_par_centrale_twh || {};
-        const nomsCentrales = Object.keys(centralesMap).sort((a, b) => a.localeCompare(b, 'fr'));
+        const { tousNoms: nomsCentrales, nomsActifs } = collecterNomsCentrales(data);
 
         anneesDisponiblesCache = (data.annees_disponibles || Object.keys(data.historique_annuel || {}))
             .map(Number)
@@ -278,7 +322,9 @@
         nomsCentrales.forEach((nom) => {
             const opt = document.createElement('option');
             opt.value = nom;
-            opt.textContent = `Centrale de ${nom}`;
+            opt.textContent = nomsActifs.has(nom)
+                ? `Centrale de ${nom}`
+                : `Centrale de ${nom} (historique)`;
             selectCentrale.appendChild(opt);
         });
         selectCentrale.value = centraleChoisie;
@@ -404,6 +450,36 @@
                     btnMobileFilters.setAttribute('aria-expanded', String(ouvert));
                 });
             }
+
+            const btnZoomOut = document.getElementById('btn-zoom-out');
+            const btnZoomReset = document.getElementById('btn-zoom-reset');
+            const btnZoomIn = document.getElementById('btn-zoom-in');
+            if (btnZoomOut) {
+                btnZoomOut.addEventListener('click', () => {
+                    if (zoomGraphiqueIdx > 0) {
+                        zoomGraphiqueIdx -= 1;
+                        appliquerZoomGraphique();
+                    }
+                });
+            }
+            if (btnZoomReset) {
+                btnZoomReset.addEventListener('click', () => {
+                    zoomGraphiqueIdx = 0;
+                    appliquerZoomGraphique();
+                });
+            }
+            if (btnZoomIn) {
+                btnZoomIn.addEventListener('click', () => {
+                    if (zoomGraphiqueIdx < NIVEAUX_ZOOM.length - 1) {
+                        zoomGraphiqueIdx += 1;
+                        appliquerZoomGraphique();
+                    }
+                });
+            }
+
+            MQ_MOBILE.addEventListener('change', () => {
+                if (donneesGlobales) rafraichirVueStatistiques();
+            });
         }
 
         mettreAJourAffichagePerimetre();
@@ -751,12 +827,14 @@
         const maxBrut = Math.max(...toutesValeurs, 1);
         const maxY = Math.ceil(maxBrut * 1.12 * 10) / 10;
 
-        const width = 920;
-        const height = 340;
-        const padLeft = 66;
-        const padRight = 28;
-        const padTop = 26;
-        const padBottom = 46;
+        const isMobile = estViewportMobile();
+        const labelsMois = isMobile ? MOIS_MOBILES : MOIS_COURTS;
+        const width = isMobile ? 400 : 920;
+        const height = isMobile ? 260 : 340;
+        const padLeft = isMobile ? 38 : 66;
+        const padRight = isMobile ? 10 : 28;
+        const padTop = isMobile ? 24 : 26;
+        const padBottom = isMobile ? 34 : 46;
         const plotW = width - padLeft - padRight;
         const plotH = height - padTop - padBottom;
 
@@ -764,15 +842,20 @@
         const yCoord = (val) => padTop + plotH - (Math.max(0, val) / maxY) * plotH;
         const xCoords = Array.from({ length: 12 }, (_, m) => xCoord(m));
 
-        let gridLinesHtml = '';
+        let gridLinesHtml = isMobile
+            ? `<text x="${padLeft - 6}" y="13" text-anchor="end" class="chart-axis-unit">TWh</text>`
+            : '';
         const nbGraduations = 5;
         for (let i = 0; i <= nbGraduations; i++) {
             const ratio = i / nbGraduations;
             const valY = maxY * (1 - ratio);
             const y = padTop + ratio * plotH;
+            const labelY = isMobile
+                ? (valY >= 10 ? String(Math.round(valY)) : formatNum1(valY))
+                : `${formatNum1(valY)} TWh`;
             gridLinesHtml += `
                 <line x1="${padLeft}" y1="${y.toFixed(1)}" x2="${width - padRight}" y2="${y.toFixed(1)}" class="chart-grid-line" />
-                <text x="${padLeft - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" class="chart-axis-label">${formatNum1(valY)} TWh</text>
+                <text x="${padLeft - (isMobile ? 6 : 10)}" y="${(y + 4).toFixed(1)}" text-anchor="end" class="chart-axis-label">${labelY}</text>
             `;
         }
 
@@ -809,20 +892,23 @@
         let hitZonesHtml = '';
         const stepW = plotW / 11;
 
+        const rPrev = isMobile ? '3.2' : '4';
+        const rCurr = isMobile ? '4.2' : '5';
+
         for (let m = 0; m < 12; m++) {
             const cx = xCoords[m];
             const cyRef = yCoord(serieRef[m]);
 
-            pointsHtml += `<circle cx="${cx.toFixed(1)}" cy="${cyRef.toFixed(1)}" r="4" class="chart-dot-prev" data-month="${m}" />`;
+            pointsHtml += `<circle cx="${cx.toFixed(1)}" cy="${cyRef.toFixed(1)}" r="${rPrev}" class="chart-dot-prev" data-month="${m}" />`;
 
             if (m <= moisActifIdx && serieN[m] !== null) {
                 const cyN = yCoord(serieN[m]);
                 const estMoisCourant = (!estAnneeComplete && m === moisActifIdx);
                 const classePoint = estMoisCourant ? 'chart-dot-current is-ongoing' : 'chart-dot-current';
-                pointsHtml += `<circle cx="${cx.toFixed(1)}" cy="${cyN.toFixed(1)}" r="5" class="${classePoint}" data-month="${m}" />`;
+                pointsHtml += `<circle cx="${cx.toFixed(1)}" cy="${cyN.toFixed(1)}" r="${rCurr}" class="${classePoint}" data-month="${m}" />`;
             }
 
-            pointsHtml += `<text x="${cx.toFixed(1)}" y="${height - 14}" text-anchor="middle" class="chart-month-label" data-month="${m}">${MOIS_COURTS[m]}</text>`;
+            pointsHtml += `<text x="${cx.toFixed(1)}" y="${height - (isMobile ? 10 : 14)}" text-anchor="middle" class="chart-month-label" data-month="${m}">${labelsMois[m]}</text>`;
 
             const zoneX = Math.max(padLeft - stepW / 2, cx - stepW / 2);
             hitZonesHtml += `
@@ -841,7 +927,7 @@
         }
 
         wrapper.innerHTML = `
-            <svg viewBox="0 0 ${width} ${height}" class="stats-svg" role="img" aria-label="Courbe comparative de production sur 12 mois entre ${anneeAnalysee} et ${refCompact}">
+            <svg viewBox="0 0 ${width} ${height}" class="stats-svg${isMobile ? ' is-mobile' : ''}" role="img" aria-label="Courbe comparative de production sur 12 mois entre ${anneeAnalysee} et ${refCompact}">
                 <defs>
                     <linearGradient id="edfAreaGrad" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stop-color="#005BBB" stop-opacity="0.24" />
@@ -877,7 +963,9 @@
 
         const { moisActifIdx, dernierMoisRevoluIdx, estAnneeComplete } = infosTemp;
         const refCompact = libelleReference(true);
-        const formaterLabelBarre = centraleChoisie ? formatNumFr : formatNum1;
+        const isMobile = estViewportMobile();
+        const labelsMois = isMobile ? MOIS_MOBILES : MOIS_COURTS;
+        const formaterLabelBarre = (!isMobile && centraleChoisie) ? formatNumFr : formatNum1;
 
         const ecarts = [];
         for (let m = 0; m < 12; m++) {
@@ -893,12 +981,12 @@
         const maxAbs = Math.max(...absVals, 0.2);
         const maxBound = Math.ceil(maxAbs * 1.22 * 10) / 10;
 
-        const width = 920;
-        const height = 340;
-        const padLeft = 72;
-        const padRight = 28;
-        const padTop = 32;
-        const padBottom = 46;
+        const width = isMobile ? 400 : 920;
+        const height = isMobile ? 260 : 340;
+        const padLeft = isMobile ? 40 : 72;
+        const padRight = isMobile ? 10 : 28;
+        const padTop = isMobile ? 28 : 32;
+        const padBottom = isMobile ? 34 : 46;
         const plotW = width - padLeft - padRight;
         const plotH = height - padTop - padBottom;
 
@@ -908,21 +996,26 @@
         const yCoord = (val) => padTop + ((maxBound - val) / (2 * maxBound)) * plotH;
         const yZero = yCoord(0);
 
-        let gridLinesHtml = '';
+        let gridLinesHtml = isMobile
+            ? `<text x="${padLeft - 6}" y="13" text-anchor="end" class="chart-axis-unit">TWh</text>`
+            : '';
         const graduations = [maxBound, maxBound / 2, 0, -maxBound / 2, -maxBound];
         graduations.forEach((valY) => {
             const y = yCoord(valY);
             const estZero = Math.abs(valY) < 0.0001;
             const signe = valY > 0 ? '+' : '';
+            const labelY = isMobile
+                ? `${signe}${formatNum1(valY)}`
+                : `${signe}${formatNum1(valY)} TWh`;
             gridLinesHtml += `
                 <line x1="${padLeft}" y1="${y.toFixed(1)}" x2="${width - padRight}" y2="${y.toFixed(1)}" class="${estZero ? 'chart-zero-line' : 'chart-grid-line'}" />
-                <text x="${padLeft - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" class="chart-axis-label">${signe}${formatNum1(valY)} TWh</text>
+                <text x="${padLeft - (isMobile ? 6 : 10)}" y="${(y + 4).toFixed(1)}" text-anchor="end" class="chart-axis-label">${labelY}</text>
             `;
         });
 
         let barsHtml = `<line id="svg-hover-guide" x1="0" y1="${padTop}" x2="0" y2="${padTop + plotH}" class="chart-hover-guide" visibility="hidden" />`;
         let hitZonesHtml = '';
-        const barW = Math.min(34, stepW * 0.54);
+        const barW = isMobile ? Math.min(20, stepW * 0.62) : Math.min(34, stepW * 0.54);
 
         for (let m = 0; m < 12; m++) {
             const cx = xCoords[m];
@@ -933,7 +1026,7 @@
                 const rectY = delta >= 0 ? yVal : yZero;
                 const rectH = Math.max(2, Math.abs(yZero - yVal));
                 const classeBar = delta >= 0 ? 'chart-bar-item chart-bar-pos' : 'chart-bar-item chart-bar-neg';
-                const labelY = delta >= 0 ? rectY - 6 : rectY + rectH + 13;
+                const labelY = delta >= 0 ? rectY - 5 : rectY + rectH + (isMobile ? 10 : 13);
                 const signe = delta >= 0 ? '+' : '';
 
                 barsHtml += `
@@ -946,7 +1039,7 @@
                 `;
             }
 
-            barsHtml += `<text x="${cx.toFixed(1)}" y="${height - 14}" text-anchor="middle" class="chart-month-label" data-month="${m}">${MOIS_COURTS[m]}</text>`;
+            barsHtml += `<text x="${cx.toFixed(1)}" y="${height - (isMobile ? 10 : 14)}" text-anchor="middle" class="chart-month-label" data-month="${m}">${labelsMois[m]}</text>`;
 
             const zoneX = padLeft + stepW * m;
             const ariaVal = delta !== null
@@ -968,7 +1061,7 @@
         }
 
         wrapper.innerHTML = `
-            <svg viewBox="0 0 ${width} ${height}" class="stats-svg" role="img" aria-label="Écarts mensuels de production entre ${anneeAnalysee} et ${refCompact}">
+            <svg viewBox="0 0 ${width} ${height}" class="stats-svg${isMobile ? ' is-mobile' : ''}" role="img" aria-label="Écarts mensuels de production entre ${anneeAnalysee} et ${refCompact}">
                 ${gridLinesHtml}
                 ${barsHtml}
                 ${hitZonesHtml}
@@ -1017,6 +1110,8 @@
             contexteGraphique.serieBandeauRef,
             contexteGraphique.infosTemp
         );
+
+        appliquerZoomGraphique();
     }
 
     function remplirTableauMensuel(serieN, serieRef, infosTemp) {
@@ -1162,25 +1257,25 @@
         const gridEl = document.getElementById('ranking-grid');
         if (!gridEl) return;
 
-        const histCours = (data.historique_annuel && data.historique_annuel[String(anneeAnalysee)]) || {};
-        const centralesMap = data.production_par_centrale_twh || histCours.production_par_centrale_twh || {};
-        const nomsCentrales = Object.keys(centralesMap);
+        const { tousNoms, nomsActifs } = collecterNomsCentrales(data);
         const { dernierMoisRevoluIdx, estAnneeComplete } = infosTemp;
         const estJanvierEnCours = !estAnneeComplete && dernierMoisRevoluIdx < 0;
         const limite = estJanvierEnCours ? 0 : (estAnneeComplete ? 11 : dernierMoisRevoluIdx);
 
-        const items = nomsCentrales.map((nom) => {
-            const sN = extraireSeriesMensuelles(data, String(anneeAnalysee), nom);
-            const sRef = extraireSeriesMensuelles(data, anneeReference, nom);
-            let cumulN = 0;
-            let cumulRef = 0;
-            for (let m = 0; m <= limite; m++) {
-                cumulN += (sN[m] || 0);
-                cumulRef += (sRef[m] || 0);
-            }
-            const evol = formaterEvolution(cumulN, cumulRef);
-            return { nom, cumulN, cumulRef, evol };
-        });
+        const items = tousNoms
+            .map((nom) => {
+                const sN = extraireSeriesMensuelles(data, String(anneeAnalysee), nom);
+                const sRef = extraireSeriesMensuelles(data, anneeReference, nom);
+                let cumulN = 0;
+                let cumulRef = 0;
+                for (let m = 0; m <= limite; m++) {
+                    cumulN += (sN[m] || 0);
+                    cumulRef += (sRef[m] || 0);
+                }
+                const evol = formaterEvolution(cumulN, cumulRef);
+                return { nom, cumulN, cumulRef, evol };
+            })
+            .filter((item) => nomsActifs.has(item.nom) || item.cumulN > 0 || item.cumulRef > 0);
 
         items.sort((a, b) => {
             if (!estJanvierEnCours && modeTriClassement === 'evol') {
@@ -1320,6 +1415,7 @@
         if (!svgOriginal) return;
 
         const clone = svgOriginal.cloneNode(true);
+        clone.style.width = '';
         const styles = getComputedStyle(document.documentElement);
 
         const bg = '#FFFFFF';

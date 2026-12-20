@@ -11,6 +11,7 @@ env:
 jobs:
   mise-a-jour:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     permissions:
       contents: write 
 

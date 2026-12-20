@@ -153,9 +153,16 @@
                                 Écarts (+/-)
                             </button>
                         </div>
-                        <button type="button" class="btn-export" id="btn-export-svg" title="Télécharger le graphique au format SVG">
-                            Exporter SVG
-                        </button>
+                        <div class="chart-actions-row">
+                            <div class="chart-zoom-controls" role="group" aria-label="Zoomer l'échelle du graphique">
+                                <button type="button" class="btn-zoom" id="btn-zoom-out" aria-label="Dézoomer le graphique" title="Dézoomer" disabled>−</button>
+                                <button type="button" class="btn-zoom btn-zoom-reset" id="btn-zoom-reset" aria-label="Réinitialiser le zoom à 100 %" title="Pleine largeur (100 %)">1×</button>
+                                <button type="button" class="btn-zoom" id="btn-zoom-in" aria-label="Zoomer le graphique" title="Zoomer l'échelle">+</button>
+                            </div>
+                            <button type="button" class="btn-export" id="btn-export-svg" title="Télécharger le graphique au format SVG">
+                                Exporter SVG
+                            </button>
+                        </div>
                     </div>
                 </div>
 
