@@ -13,11 +13,6 @@
         maximumFractionDigits: 2
     }).format;
 
-    const formatFr3 = new Intl.NumberFormat('fr-FR', {
-        minimumFractionDigits: 3,
-        maximumFractionDigits: 3
-    }).format;
-
     function initialiserModaleLegale() {
         const legalDialog = document.getElementById('legal-modal');
         const openBtn = document.getElementById('open-legal-modal');
@@ -48,6 +43,24 @@
         }
     }
 
+    function formaterAgeRelatif(diffMinutes) {
+        if (diffMinutes < 60) {
+            const min = Math.max(1, Math.round(diffMinutes));
+            return `il y a ${min} min`;
+        }
+        const diffHeures = diffMinutes / 60;
+        if (diffHeures < 24) {
+            const h = Math.floor(diffHeures);
+            const m = Math.round(diffMinutes - h * 60);
+            if (m >= 10 && m < 60 && h < 6) {
+                return `il y a ${h} h ${m}`;
+            }
+            return `il y a ${Math.round(diffHeures)} h`;
+        }
+        const diffJours = Math.floor(diffHeures / 24);
+        return `il y a ${diffJours} j`;
+    }
+
     function afficherDateMaj(el, dateMajStr, horodatageIso) {
         if (!el) return;
         el.innerHTML = '';
@@ -58,16 +71,9 @@
         if (horodatageIso) {
             const dt = new Date(horodatageIso);
             if (!Number.isNaN(dt.getTime())) {
-                const diffHeures = Math.max(0, (Date.now() - dt.getTime()) / 3600000);
-                estFrais = diffHeures < 3;
-                if (diffHeures < 1) {
-                    infoAge = 'Mise à jour récente (< 1 h)';
-                } else if (diffHeures < 24) {
-                    infoAge = `Dernier relevé il y a environ ${Math.round(diffHeures)} h`;
-                } else {
-                    const diffJours = Math.floor(diffHeures / 24);
-                    infoAge = `Dernier relevé datant de ${diffJours} j`;
-                }
+                const diffMinutes = Math.max(0, (Date.now() - dt.getTime()) / 60000);
+                estFrais = diffMinutes < 360; // Seuil de 6 h adapté au rythme des mises à jour RTE
+                infoAge = `Dernier relevé ${formaterAgeRelatif(diffMinutes)}`;
             }
         }
 
@@ -81,6 +87,29 @@
         el.title = infoAge;
         el.appendChild(dot);
         el.appendChild(texte);
+    }
+
+    function initialiserBoutonActualiser(callback) {
+        const btn = document.getElementById('btn-refresh-data');
+        if (!btn || typeof callback !== 'function') return;
+
+        let verrou = false;
+        btn.addEventListener('click', () => {
+            if (verrou) return;
+            verrou = true;
+            btn.classList.add('is-spinning');
+            btn.disabled = true;
+
+            Promise.resolve()
+                .then(() => callback())
+                .finally(() => {
+                    setTimeout(() => {
+                        btn.classList.remove('is-spinning');
+                        btn.disabled = false;
+                        verrou = false;
+                    }, 600);
+                });
+        });
     }
 
     function creerUrl(cheminBase, paramsMap) {
@@ -100,8 +129,8 @@
         formatInt,
         formatFr1,
         formatFr2,
-        formatFr3,
         afficherDateMaj,
+        initialiserBoutonActualiser,
         creerUrl
     };
 

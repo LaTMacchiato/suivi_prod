@@ -188,6 +188,47 @@ h1, h2 {
     box-shadow: 0 0 0 3px var(--pill-orange-bg);
 }
 
+.btn-refresh {
+    background: var(--surface-card);
+    color: var(--edf-blue);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    flex-shrink: 0;
+}
+.btn-refresh:hover {
+    border-color: var(--edf-light-blue);
+    background: var(--surface-hover);
+    color: var(--edf-mid-blue);
+}
+.btn-refresh:focus-visible {
+    outline: 2px solid var(--edf-light-blue);
+    outline-offset: 2px;
+}
+.btn-refresh:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+.btn-refresh.is-spinning svg {
+    animation: refresh-spin 0.6s ease-in-out;
+}
+@keyframes refresh-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.kpi-sub-spacer {
+    margin-top: 8px;
+}
+
 /* Zone KPI */
 .kpi-row {
     display: flex;
@@ -781,7 +822,7 @@ details.centrale-card[open] > summary .icon-arrow {
 .penly-card .unite-nom { color: #fff; }
 
 .unite-statut-tag {
-    font-size: 0.68rem;
+    font-size: 0.66rem;
     font-weight: 700;
     padding: 1px 6px;
     border-radius: 4px;
@@ -793,6 +834,10 @@ details.centrale-card[open] > summary .icon-arrow {
     background: var(--pill-green-bg);
     color: var(--env-green);
 }
+.unite-statut-tag.is-mod {
+    background: var(--pill-blue-bg);
+    color: var(--edf-mid-blue);
+}
 .unite-statut-tag.is-off {
     background: var(--bg-body);
     color: var(--text-light);
@@ -801,9 +846,38 @@ details.centrale-card[open] > summary .icon-arrow {
     background: rgba(74, 222, 128, 0.2);
     color: #86EFAC;
 }
+.penly-card .unite-statut-tag.is-mod {
+    background: rgba(96, 165, 250, 0.24);
+    color: #BFDBFE;
+}
 .penly-card .unite-statut-tag.is-off {
     background: rgba(255, 255, 255, 0.14);
     color: rgba(255, 255, 255, 0.78);
+}
+
+.unite-palier-tag {
+    font-size: 0.66rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--bg-body);
+    color: var(--text-light);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.penly-card .unite-palier-tag {
+    background: rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.9);
+    border-color: rgba(255, 255, 255, 0.24);
+}
+
+.centrale-mw-live {
+    color: var(--edf-mid-blue);
+    font-variant-numeric: tabular-nums;
+}
+.penly-card .centrale-mw-live {
+    color: #BFDBFE;
 }
 
 .unite-val-grp {
@@ -1843,6 +1917,99 @@ dialog::backdrop {
         text-align: left;
         justify-content: flex-start;
     }
+}
+
+/* 5. Classement annuel des 18 centrales (page Statistiques) */
+.ranking-card {
+    background: var(--surface-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 28px;
+    box-shadow: var(--shadow-card);
+}
+
+.ranking-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.ranking-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 10px;
+}
+
+.ranking-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    padding: 11px 14px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.15s ease;
+}
+.ranking-item:hover {
+    border-color: var(--edf-light-blue);
+    background: var(--surface-hover);
+    transform: translateY(-1px);
+}
+.ranking-item.is-selected {
+    border-color: var(--edf-mid-blue);
+    background: var(--pill-blue-bg);
+    box-shadow: 0 0 0 1px var(--edf-mid-blue);
+}
+.ranking-item:focus-visible {
+    outline: 2px solid var(--edf-light-blue);
+    outline-offset: 2px;
+}
+
+.ranking-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+}
+
+.ranking-pos {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--text-light);
+    min-width: 18px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.ranking-name {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--edf-blue);
+    white-space: nowrap;
+}
+
+.ranking-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    flex-shrink: 0;
+}
+
+.ranking-twh {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-main);
+    font-variant-numeric: tabular-nums;
 }
 
 /* Respect des préférences d'animation réduite */

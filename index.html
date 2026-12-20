@@ -13,6 +13,9 @@
     <link rel="preload" href="fonts/inter-v20-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="style.css">
     <link rel="icon" href="/favicon.ico">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#001A70">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
 </head>
 <body>
 
@@ -27,6 +30,12 @@
             </div>
             <div class="header-right">
                 <div class="date-maj" id="date-maj" aria-live="polite">Connexion au serveur...</div>
+                <button type="button" class="btn-refresh" id="btn-refresh-data" aria-label="Actualiser les données" title="Actualiser les données">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+                        <polyline points="21 3 21 9 15 9"/>
+                    </svg>
+                </button>
             </div>
         </header>
 
@@ -37,9 +46,13 @@
                     <div class="kpi-value" id="total-france">--<span class="kpi-unit">TWh</span></div>
                 </div>
                 <div class="kpi-card">
+                    <h2>Puissance en Direct</h2>
+                    <div class="kpi-value" id="puissance-direct">--<span class="kpi-unit">GW</span></div>
+                    <div class="kpi-sub-text kpi-sub-spacer" id="kpi-puissance-mw" hidden></div>
+                </div>
+                <div class="kpi-card">
                     <h2>Réacteurs en Production</h2>
                     <div class="kpi-value"><span class="statut-marche" id="reacteurs-on">--</span><span class="statut-total"> / <span id="reacteurs-total">--</span></span></div>
-                    <div class="kpi-sub-text" id="kpi-puissance-sub" hidden></div>
                 </div>
             </section>
 
@@ -87,6 +100,7 @@
                         <span id="parc-count" class="parc-count" aria-live="polite"></span>
                         <select id="sort-centrales" class="parc-sort-select" aria-label="Trier les centrales">
                             <option value="prod">Tri : Production</option>
+                            <option value="power">Tri : Puissance en direct</option>
                             <option value="name">Tri : Nom (A–Z)</option>
                             <option value="avail">Tri : Disponibilité</option>
                         </select>

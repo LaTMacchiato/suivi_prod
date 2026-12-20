@@ -10,6 +10,7 @@ import requests
 CLIENT_ID = os.environ.get("RTE_CLIENT_ID")
 CLIENT_SECRET = os.environ.get("RTE_CLIENT_SECRET")
 CHEMIN_FICHIER = "data_nucleaire_france.json"
+CHEMIN_LIVE = "live.json"
 URL_API_RTE = "https://digital.iservices.rte-france.com/open_api/actual_generation/v1/actual_generations_per_unit"
 TZ_PARIS = ZoneInfo("Europe/Paris")
 
@@ -216,6 +217,85 @@ def construire_resume_annuel(
     }
 
 
+def construire_payload_live(data_export):
+    return {
+        "annee_en_cours": data_export["annee_en_cours"],
+        "derniere_mise_a_jour": data_export["derniere_mise_a_jour"],
+        "horodatage_fin_recherche": data_export["horodatage_fin_recherche"],
+        "total_france_twh": data_export["total_france_twh"],
+        "nombre_centrales_actives": data_export["nombre_centrales_actives"],
+        "nombre_reacteurs_total": data_export["nombre_reacteurs_total"],
+        "nombre_reacteurs_en_production": data_export["nombre_reacteurs_en_production"],
+        "puissance_totale_mw": data_export["puissance_totale_mw"],
+        "production_par_centrale_twh": data_export["production_par_centrale_twh"],
+        "cache_brut_mwh": data_export["cache_brut_mwh"],
+        "cache_statut": data_export["cache_statut"],
+        "cache_puissance_mw": data_export["cache_puissance_mw"],
+    }
+
+
+def consolider_annee_precedente(
+    headers,
+    annee_precedente,
+    annee_en_cours,
+    historique_annuel,
+    statut_actuel_reacteurs,
+    puissance_actuelle_reacteurs,
+    reprise_explicite=None,
+):
+    str_annee_prec = str(annee_precedente)
+    fin_annee_prec = datetime(annee_en_cours, 1, 1, tzinfo=TZ_PARIS)
+    fin_reelle_prec = datetime(annee_precedente, 12, 31, 23, 0, tzinfo=TZ_PARIS)
+    seuil_reprise_incrementale = datetime(annee_precedente, 12, 25, tzinfo=TZ_PARIS)
+
+    entry_prec = historique_annuel.get(str_annee_prec)
+    reprise_dt = reprise_explicite
+    if reprise_dt is None and entry_prec:
+        dernier_str = entry_prec.get("dernier_horodatage")
+        if dernier_str:
+            candidat = parser_horodatage_paris(dernier_str)
+            if candidat.year == annee_precedente and candidat >= seuil_reprise_incrementale:
+                reprise_dt = candidat
+
+    if entry_prec and reprise_dt is not None:
+        print(f"🔄 Clôture incrémentale de l'année {annee_precedente} ({reprise_dt} -> {fin_annee_prec})...")
+        cache_mensuel_prec = entry_prec.get("cache_brut_mensuel_mwh", {})
+        dernier_dt_prec = interroger_periode_rte(
+            headers,
+            reprise_dt,
+            fin_annee_prec,
+            annee_precedente,
+            cache_mensuel_prec,
+            statut_actuel_reacteurs=statut_actuel_reacteurs,
+            puissance_actuelle_reacteurs=puissance_actuelle_reacteurs,
+            inclure_borne_debut=False,
+        )
+    else:
+        print(f"📊 Récupération de l'historique complet de l'année précédente ({annee_precedente})...")
+        cache_mensuel_prec = {r: [0.0] * 12 for r in statut_actuel_reacteurs.keys()}
+        debut_prec = datetime(annee_precedente, 1, 1, tzinfo=TZ_PARIS)
+        dernier_dt_prec = interroger_periode_rte(
+            headers,
+            debut_prec,
+            fin_annee_prec,
+            annee_precedente,
+            cache_mensuel_prec,
+            statut_actuel_reacteurs=None,
+            puissance_actuelle_reacteurs=None,
+            inclure_borne_debut=True,
+        )
+
+    est_complet = dernier_dt_prec >= fin_reelle_prec
+    historique_annuel[str_annee_prec] = construire_resume_annuel(
+        cache_mensuel_prec,
+        dernier_dt_prec.astimezone(TZ_PARIS).isoformat(),
+        complet=est_complet,
+        backfill_q1_complet=True,
+    )
+    etat_label = "complète" if est_complet else f"en attente du 31/12 23:00 (dernier : {dernier_dt_prec.isoformat()})"
+    print(f"✅ Historique {annee_precedente} consolidé ({etat_label}) : {historique_annuel[str_annee_prec]['total_france_twh']} TWh")
+
+
 def extraire_donnees_live():
     maintenant = datetime.now(TZ_PARIS).replace(minute=0, second=0, microsecond=0)
     annee_en_cours = maintenant.year
@@ -263,52 +343,29 @@ def extraire_donnees_live():
     token = obtenir_token(CLIENT_ID, CLIENT_SECRET)
     headers = {"Authorization": f"Bearer {token}"}
 
-    # 1. GESTION DU PASSAGE D'UNE ANNÉE À LA SUIVANTE (ex: 31/12/2026 -> 01/01/2027)
+    # 1 & 2. CLÔTURE SÉCURISÉE OU BACKFILL DE L'ANNÉE PRÉCÉDENTE (attend le relevé 31/12 23:00 avant complet=True)
     if date_debut.year == annee_precedente and str_annee_prec in historique_annuel:
-        fin_annee_prec = datetime(annee_en_cours, 1, 1, tzinfo=TZ_PARIS)
-        print(f"🔄 Clôture automatique de l'année {annee_precedente} ({date_debut} -> {fin_annee_prec})...")
-        cache_mensuel_prec = historique_annuel[str_annee_prec].get("cache_brut_mensuel_mwh", {})
-        dernier_dt_prec = interroger_periode_rte(
+        consolider_annee_precedente(
             headers,
-            date_debut,
-            fin_annee_prec,
             annee_precedente,
-            cache_mensuel_prec,
-            statut_actuel_reacteurs=statut_actuel_reacteurs,
-            puissance_actuelle_reacteurs=puissance_actuelle_reacteurs,
-            inclure_borne_debut=False,
-        )
-        historique_annuel[str_annee_prec] = construire_resume_annuel(
-            cache_mensuel_prec,
-            dernier_dt_prec.astimezone(TZ_PARIS).isoformat(),
-            complet=True,
-            backfill_q1_complet=True,
+            annee_en_cours,
+            historique_annuel,
+            statut_actuel_reacteurs,
+            puissance_actuelle_reacteurs,
+            reprise_explicite=date_debut,
         )
         date_debut = datetime(annee_en_cours, 1, 1, tzinfo=TZ_PARIS)
-
-    # 2. BACKFILL COMPLET DE L'ANNÉE PRÉCÉDENTE SI ELLE N'EST PAS ENCORE COMPLÈTE
-    if str_annee_prec not in historique_annuel or not historique_annuel[str_annee_prec].get("complet", False):
-        print(f"📊 Récupération de l'historique complet de l'année précédente ({annee_precedente})...")
-        cache_mensuel_prec = {r: [0.0] * 12 for r in statut_actuel_reacteurs.keys()}
-        debut_prec = datetime(annee_precedente, 1, 1, tzinfo=TZ_PARIS)
-        fin_prec = datetime(annee_en_cours, 1, 1, tzinfo=TZ_PARIS)
-        dernier_dt_prec = interroger_periode_rte(
+    elif str_annee_prec not in historique_annuel or not historique_annuel[str_annee_prec].get("complet", False):
+        consolider_annee_precedente(
             headers,
-            debut_prec,
-            fin_prec,
             annee_precedente,
-            cache_mensuel_prec,
-            statut_actuel_reacteurs=None,
-            puissance_actuelle_reacteurs=None,
-            inclure_borne_debut=True,
+            annee_en_cours,
+            historique_annuel,
+            statut_actuel_reacteurs,
+            puissance_actuelle_reacteurs,
         )
-        historique_annuel[str_annee_prec] = construire_resume_annuel(
-            cache_mensuel_prec,
-            dernier_dt_prec.astimezone(TZ_PARIS).isoformat(),
-            complet=True,
-            backfill_q1_complet=True,
-        )
-        print(f"✅ Historique {annee_precedente} consolidé : {historique_annuel[str_annee_prec]['total_france_twh']} TWh")
+        if date_debut.year < annee_en_cours:
+            date_debut = datetime(annee_en_cours, 1, 1, tzinfo=TZ_PARIS)
 
     # 3. PRÉPARATION DE L'ANNÉE EN COURS
     if str_annee_cours not in historique_annuel or date_debut.year != annee_en_cours:
@@ -404,7 +461,10 @@ def extraire_donnees_live():
     with open(CHEMIN_FICHIER, "w", encoding="utf-8") as f:
         json.dump(data_export, f, ensure_ascii=False, indent=2)
 
-    print(f"\n✅ Terminé ! JSON généré avec succès ({annee_en_cours}). Marque-page placé à : {horodatage_paris}")
+    with open(CHEMIN_LIVE, "w", encoding="utf-8") as f:
+        json.dump(construire_payload_live(data_export), f, ensure_ascii=False, separators=(",", ":"))
+
+    print(f"\n✅ Terminé ! JSON et {CHEMIN_LIVE} générés avec succès ({annee_en_cours}). Marque-page placé à : {horodatage_paris}")
 
 
 if __name__ == "__main__":

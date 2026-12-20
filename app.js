@@ -4,15 +4,79 @@
         formatFr1,
         formatFr2,
         afficherDateMaj,
+        initialiserBoutonActualiser,
         creerUrl
     } = window.ProdCommon;
+
+    // Référentiel des 57 tranches du parc nucléaire français (palier technique & puissance nette nominale MW)
+    const REF_PALIERS_UNITE = {
+        'BELLEVILLE 1': { palier: '1300 MW', mwNom: 1310 },
+        'BELLEVILLE 2': { palier: '1300 MW', mwNom: 1310 },
+        'BLAYAIS 1': { palier: '900 MW', mwNom: 910 },
+        'BLAYAIS 2': { palier: '900 MW', mwNom: 910 },
+        'BLAYAIS 3': { palier: '900 MW', mwNom: 910 },
+        'BLAYAIS 4': { palier: '900 MW', mwNom: 910 },
+        'BUGEY 2': { palier: '900 MW', mwNom: 910 },
+        'BUGEY 3': { palier: '900 MW', mwNom: 910 },
+        'BUGEY 4': { palier: '900 MW', mwNom: 910 },
+        'BUGEY 5': { palier: '900 MW', mwNom: 910 },
+        'CATTENOM 1': { palier: '1300 MW', mwNom: 1300 },
+        'CATTENOM 2': { palier: '1300 MW', mwNom: 1300 },
+        'CATTENOM 3': { palier: '1300 MW', mwNom: 1300 },
+        'CATTENOM 4': { palier: '1300 MW', mwNom: 1300 },
+        'CHINON 1': { palier: '900 MW', mwNom: 905 },
+        'CHINON 2': { palier: '900 MW', mwNom: 905 },
+        'CHINON 3': { palier: '900 MW', mwNom: 905 },
+        'CHINON 4': { palier: '900 MW', mwNom: 905 },
+        'CHOOZ 1': { palier: 'N4', mwNom: 1500 },
+        'CHOOZ 2': { palier: 'N4', mwNom: 1500 },
+        'CIVAUX 1': { palier: 'N4', mwNom: 1495 },
+        'CIVAUX 2': { palier: 'N4', mwNom: 1495 },
+        'CRUAS 1': { palier: '900 MW', mwNom: 915 },
+        'CRUAS 2': { palier: '900 MW', mwNom: 915 },
+        'CRUAS 3': { palier: '900 MW', mwNom: 915 },
+        'CRUAS 4': { palier: '900 MW', mwNom: 915 },
+        'DAMPIERRE 1': { palier: '900 MW', mwNom: 890 },
+        'DAMPIERRE 2': { palier: '900 MW', mwNom: 890 },
+        'DAMPIERRE 3': { palier: '900 MW', mwNom: 890 },
+        'DAMPIERRE 4': { palier: '900 MW', mwNom: 890 },
+        'FLAMANVILLE 1': { palier: '1300 MW', mwNom: 1330 },
+        'FLAMANVILLE 2': { palier: '1300 MW', mwNom: 1330 },
+        'FLAMANVILLE 3': { palier: 'EPR', mwNom: 1650 },
+        'GOLFECH 1': { palier: '1300 MW', mwNom: 1310 },
+        'GOLFECH 2': { palier: '1300 MW', mwNom: 1310 },
+        'GRAVELINES 1': { palier: '900 MW', mwNom: 910 },
+        'GRAVELINES 2': { palier: '900 MW', mwNom: 910 },
+        'GRAVELINES 3': { palier: '900 MW', mwNom: 910 },
+        'GRAVELINES 4': { palier: '900 MW', mwNom: 910 },
+        'GRAVELINES 5': { palier: '900 MW', mwNom: 910 },
+        'GRAVELINES 6': { palier: '900 MW', mwNom: 910 },
+        'NOGENT 1': { palier: '1300 MW', mwNom: 1310 },
+        'NOGENT 2': { palier: '1300 MW', mwNom: 1310 },
+        'PALUEL 1': { palier: '1300 MW', mwNom: 1330 },
+        'PALUEL 2': { palier: '1300 MW', mwNom: 1330 },
+        'PALUEL 3': { palier: '1300 MW', mwNom: 1330 },
+        'PALUEL 4': { palier: '1300 MW', mwNom: 1330 },
+        'PENLY 1': { palier: '1300 MW', mwNom: 1330 },
+        'PENLY 2': { palier: '1300 MW', mwNom: 1330 },
+        'ST ALBAN 1': { palier: '1300 MW', mwNom: 1335 },
+        'ST ALBAN 2': { palier: '1300 MW', mwNom: 1335 },
+        'ST LAURENT 1': { palier: '900 MW', mwNom: 915 },
+        'ST LAURENT 2': { palier: '900 MW', mwNom: 915 },
+        'TRICASTIN 1': { palier: '900 MW', mwNom: 915 },
+        'TRICASTIN 2': { palier: '900 MW', mwNom: 915 },
+        'TRICASTIN 3': { palier: '900 MW', mwNom: 915 },
+        'TRICASTIN 4': { palier: '900 MW', mwNom: 915 }
+    };
+
+    const SEUIL_MODULATION_PCT = 80;
 
     let donneesLive = null;
     let anneeEnCours = new Date().getFullYear();
     let centraleFocus = 'PENLY';
     let filtreStatut = 'all'; // 'all' | 'full' | 'partial'
     let termeRecherche = '';
-    let modeTri = 'prod'; // 'prod' | 'name' | 'avail'
+    let modeTri = 'prod'; // 'prod' | 'power' | 'name' | 'avail'
     let controlesInitialises = false;
 
     function normaliserTexte(str) {
@@ -32,6 +96,19 @@
         return Object.keys(data.cache_brut_mwh || {})
             .filter((nomReacteur) => extraireNomCentraleDepuisReacteur(nomReacteur) === nomCentrale)
             .sort((a, b) => a.localeCompare(b, 'fr'));
+    }
+
+    function calculerPuissanceCentraleMw(unites, data) {
+        const puissances = data.cache_puissance_mw || null;
+        if (!puissances) return null;
+        let total = 0;
+        unites.forEach((nomReacteur) => {
+            if (data.cache_statut[nomReacteur]) {
+                const mw = Number(puissances[nomReacteur] || 0);
+                if (mw > 0) total += mw;
+            }
+        });
+        return Math.round(total);
     }
 
     function mettreAJourFocusDansUrl(nomCentrale) {
@@ -74,6 +151,21 @@
         unites.forEach((nomReacteur) => {
             const prodMwh = data.cache_brut_mwh[nomReacteur] || 0;
             const estEnLigne = Boolean(data.cache_statut[nomReacteur]);
+            const refUnite = Object.hasOwn(REF_PALIERS_UNITE, nomReacteur)
+                ? REF_PALIERS_UNITE[nomReacteur]
+                : null;
+            const mw = puissances && Object.hasOwn(puissances, nomReacteur)
+                ? Number(puissances[nomReacteur] || 0)
+                : null;
+
+            const estEnModulation = (
+                estEnLigne
+                && mw !== null
+                && mw > 0
+                && refUnite
+                && refUnite.mwNom > 0
+                && (mw / refUnite.mwNom) * 100 < SEUIL_MODULATION_PCT
+            );
 
             const ligne = document.createElement('div');
             ligne.className = classLigne;
@@ -89,12 +181,34 @@
             nomSpan.className = classNom;
             nomSpan.textContent = nomReacteur;
 
-            const tagStatut = document.createElement('span');
-            tagStatut.className = `unite-statut-tag ${estEnLigne ? 'is-on' : 'is-off'}`;
-            tagStatut.textContent = estEnLigne ? 'En prod.' : "À l'arrêt";
-
             nomGrp.appendChild(dot);
             nomGrp.appendChild(nomSpan);
+
+            if (refUnite) {
+                const palierSpan = document.createElement('span');
+                palierSpan.className = 'unite-palier-tag';
+                palierSpan.textContent = refUnite.palier;
+                palierSpan.title = `Palier ${refUnite.palier} (puissance nette nominale ~${formatInt(refUnite.mwNom)} MW)`;
+                nomGrp.appendChild(palierSpan);
+            }
+
+            const tagStatut = document.createElement('span');
+            if (!estEnLigne) {
+                tagStatut.className = 'unite-statut-tag is-off';
+                tagStatut.textContent = "À l'arrêt";
+            } else if (estEnModulation) {
+                const pctCharge = Math.round((mw / refUnite.mwNom) * 100);
+                tagStatut.className = 'unite-statut-tag is-mod';
+                tagStatut.textContent = 'Modulation';
+                tagStatut.title = `Charge actuelle : ~${pctCharge} % (${formatInt(Math.round(mw))} / ${formatInt(refUnite.mwNom)} MW)`;
+            } else {
+                tagStatut.className = 'unite-statut-tag is-on';
+                tagStatut.textContent = 'En prod.';
+                if (mw !== null && mw > 0 && refUnite && refUnite.mwNom > 0) {
+                    const pctCharge = Math.min(105, Math.round((mw / refUnite.mwNom) * 100));
+                    tagStatut.title = `Charge actuelle : ~${pctCharge} % (${formatInt(Math.round(mw))} / ${formatInt(refUnite.mwNom)} MW)`;
+                }
+            }
             nomGrp.appendChild(tagStatut);
 
             const valGrp = document.createElement('div');
@@ -105,8 +219,7 @@
             prodSpan.textContent = `${formatInt(Math.round(prodMwh))} MWh`;
             valGrp.appendChild(prodSpan);
 
-            if (puissances && Object.hasOwn(puissances, nomReacteur)) {
-                const mw = puissances[nomReacteur] || 0;
+            if (mw !== null) {
                 const mwSpan = document.createElement('span');
                 mwSpan.className = 'unite-mw';
                 mwSpan.textContent = estEnLigne && mw > 0
@@ -170,6 +283,7 @@
         const unites = obtenirUnitesCentrale(nomCentrale, data);
         const nbEnLigne = unites.filter((r) => Boolean(data.cache_statut[r])).length;
         const nbUnites = unites.length;
+        const puissanceMw = calculerPuissanceCentraleMw(unites, data);
         const totalFrance = data.total_france_twh || 0;
         const partPct = totalFrance > 0 ? (prodTwh / totalFrance) * 100 : 0;
 
@@ -229,6 +343,13 @@
         statsRow.appendChild(spanUnites);
         statsRow.appendChild(spanEnProd);
 
+        if (puissanceMw !== null) {
+            const spanMw = document.createElement('span');
+            spanMw.className = 'centrale-mw-live';
+            spanMw.textContent = `${formatInt(puissanceMw)} MW en direct`;
+            statsRow.appendChild(spanMw);
+        }
+
         header.appendChild(nomRow);
         header.appendChild(prodDiv);
         header.appendChild(statsRow);
@@ -251,6 +372,7 @@
 
         const nbEnLigne = unites.filter((r) => Boolean(data.cache_statut[r])).length;
         const nbUnites = unites.length;
+        const puissanceMw = calculerPuissanceCentraleMw(unites, data);
         const totalFrance = data.total_france_twh || 0;
         const partPct = totalFrance > 0 ? (prodTwh / totalFrance) * 100 : 0;
 
@@ -305,14 +427,21 @@
         const spanUnites = document.createElement('span');
         spanUnites.textContent = `${nbUnites} unité${nbUnites > 1 ? 's' : ''}`;
 
-        const spanEnProd = document.createElement('span');
-        if (nbEnLigne > 0) {
-            spanEnProd.className = 'statut-marche';
+        if (puissanceMw !== null) {
+            const spanMw = document.createElement('span');
+            spanMw.className = 'centrale-mw-live';
+            spanMw.textContent = `${formatInt(puissanceMw)} MW`;
+            statsRow.appendChild(spanUnites);
+            statsRow.appendChild(spanMw);
+        } else {
+            const spanEnProd = document.createElement('span');
+            if (nbEnLigne > 0) {
+                spanEnProd.className = 'statut-marche';
+            }
+            spanEnProd.textContent = `${nbEnLigne} en prod.`;
+            statsRow.appendChild(spanUnites);
+            statsRow.appendChild(spanEnProd);
         }
-        spanEnProd.textContent = `${nbEnLigne} en prod.`;
-
-        statsRow.appendChild(spanUnites);
-        statsRow.appendChild(spanEnProd);
 
         header.appendChild(nomRow);
         header.appendChild(prodRow);
@@ -348,12 +477,10 @@
             centraleFocus = dispo.includes('PENLY') ? 'PENLY' : (dispo[0] || '');
         }
 
-        // 1. Affichage de la centrale mise en Focus
         if (centraleFocus && Object.hasOwn(centralesMap, centraleFocus)) {
             focusContainer.appendChild(creerCarteFocus(centraleFocus, centralesMap[centraleFocus], data));
         }
 
-        // 2. Préparation, filtrage et tri du reste du parc
         const rechercheNorm = normaliserTexte(termeRecherche);
 
         const itemsGrille = Object.entries(centralesMap)
@@ -362,6 +489,7 @@
                 const unites = obtenirUnitesCentrale(nom, data);
                 const nbEnLigne = unites.filter((r) => Boolean(data.cache_statut[r])).length;
                 const nbUnites = unites.length;
+                const puissanceMw = calculerPuissanceCentraleMw(unites, data) || 0;
                 const ratioDispo = nbUnites > 0 ? nbEnLigne / nbUnites : 0;
                 const matchReacteur = rechercheNorm.length > 0 && unites.some((r) => normaliserTexte(r).includes(rechercheNorm));
                 const matchCentrale = rechercheNorm.length === 0 || normaliserTexte(nom).includes(rechercheNorm) || matchReacteur;
@@ -372,6 +500,7 @@
                     unites,
                     nbEnLigne,
                     nbUnites,
+                    puissanceMw,
                     ratioDispo,
                     matchCentrale,
                     ouvrirAuto: matchReacteur && !normaliserTexte(nom).includes(rechercheNorm)
@@ -386,6 +515,12 @@
             .sort((a, b) => {
                 if (modeTri === 'name') {
                     return a.nom.localeCompare(b.nom, 'fr');
+                }
+                if (modeTri === 'power') {
+                    if (b.puissanceMw !== a.puissanceMw) {
+                        return b.puissanceMw - a.puissanceMw;
+                    }
+                    return b.prodTwh - a.prodTwh;
                 }
                 if (modeTri === 'avail') {
                     if (Math.abs(b.ratioDispo - a.ratioDispo) > 0.001) {
@@ -497,7 +632,6 @@
             });
         }
 
-        // Gestion de "Tout déplier / Tout replier" via Invoker Commands + fallback click
         const basculerTout = (sourceBtn) => {
             const grid = document.getElementById('grid-centrales');
             if (!grid) return;
@@ -520,7 +654,6 @@
             }
         }
 
-        // Synchronise aria-expanded dès qu'une carte individuelle est ouverte ou fermée
         const grid = document.getElementById('grid-centrales');
         if (grid) {
             grid.addEventListener('toggle', (event) => {
@@ -531,12 +664,21 @@
         }
     }
 
-    function chargerDonneesLive() {
-        fetch(`data_nucleaire_france.json?t=${Date.now()}`)
+    function recupererJsonLive() {
+        const ts = Date.now();
+        return fetch(`live.json?t=${ts}`)
             .then((response) => {
-                if (!response.ok) throw new Error('Fichier introuvable');
+                if (!response.ok) throw new Error('live.json indisponible');
                 return response.json();
             })
+            .catch(() => fetch(`data_nucleaire_france.json?t=${ts}`).then((response) => {
+                if (!response.ok) throw new Error('Fichier JSON introuvable');
+                return response.json();
+            }));
+    }
+
+    function chargerDonneesLive() {
+        return recupererJsonLive()
             .then((data) => {
                 donneesLive = data;
                 anneeEnCours = data.annee_en_cours
@@ -566,20 +708,29 @@
                     totalFranceEl.innerHTML = `${formatFr2(data.total_france_twh)}<span class="kpi-unit">TWh</span>`;
                 }
 
+                const puissanceDirectEl = document.getElementById('puissance-direct');
+                const puissanceMwEl = document.getElementById('kpi-puissance-mw');
+                if (typeof data.puissance_totale_mw === 'number' && data.puissance_totale_mw > 0) {
+                    if (puissanceDirectEl) {
+                        puissanceDirectEl.innerHTML = `${formatFr1(data.puissance_totale_mw / 1000)}<span class="kpi-unit">GW</span>`;
+                    }
+                    if (puissanceMwEl) {
+                        puissanceMwEl.textContent = `${formatInt(Math.round(data.puissance_totale_mw))} MW injectés`;
+                        puissanceMwEl.hidden = false;
+                    }
+                } else {
+                    if (puissanceDirectEl) {
+                        puissanceDirectEl.innerHTML = `--<span class="kpi-unit">GW</span>`;
+                    }
+                    if (puissanceMwEl) {
+                        puissanceMwEl.hidden = true;
+                    }
+                }
+
                 const rOnEl = document.getElementById('reacteurs-on');
                 const rTotEl = document.getElementById('reacteurs-total');
                 if (rOnEl) rOnEl.textContent = formatInt(data.nombre_reacteurs_en_production);
                 if (rTotEl) rTotEl.textContent = formatInt(data.nombre_reacteurs_total);
-
-                const puissanceSubEl = document.getElementById('kpi-puissance-sub');
-                if (puissanceSubEl) {
-                    if (typeof data.puissance_totale_mw === 'number' && data.puissance_totale_mw > 0) {
-                        puissanceSubEl.textContent = `${formatFr1(data.puissance_totale_mw / 1000)} GW injectés en direct`;
-                        puissanceSubEl.hidden = false;
-                    } else {
-                        puissanceSubEl.hidden = true;
-                    }
-                }
 
                 peuplerSelectFocus(data);
                 initialiserControles();
@@ -595,6 +746,7 @@
             });
     }
 
+    initialiserBoutonActualiser(chargerDonneesLive);
     chargerDonneesLive();
-    setInterval(chargerDonneesLive, 14400000);
+    setInterval(chargerDonneesLive, 7200000);
 })();

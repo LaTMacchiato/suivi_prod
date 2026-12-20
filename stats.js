@@ -2,7 +2,8 @@
     const {
         formatFr1,
         formatFr2,
-        afficherDateMaj
+        afficherDateMaj,
+        initialiserBoutonActualiser
     } = window.ProdCommon;
 
     const formatNumFr = formatFr2;
@@ -19,13 +20,32 @@
     ];
 
     let donneesGlobales = null;
+    let anneesDisponiblesCache = [];
     let anneeEnCoursDonnees = new Date().getFullYear();
     let anneeAnalysee = anneeEnCoursDonnees;
-    let anneeReference = anneeEnCoursDonnees - 1;
+    let anneeReference = anneeEnCoursDonnees - 1; // nombre ou 'avg'
     let centraleChoisie = '';
     let modeGraphique = 'mensuel'; // 'mensuel' | 'cumule' | 'ecarts'
+    let modeTriClassement = 'evol'; // 'evol' | 'prod'
     let selecteursInitialises = false;
     let contexteGraphique = null;
+
+    function anneesComparablesPour(an) {
+        return anneesDisponiblesCache.filter((a) => Number(a) !== Number(an));
+    }
+
+    function libelleReference(compact = false) {
+        if (anneeReference === 'avg') {
+            const comps = anneesComparablesPour(anneeAnalysee);
+            if (comps.length >= 2) {
+                const minAn = Math.min(...comps);
+                const maxAn = Math.max(...comps);
+                return compact ? `Moy. ${minAn}–${maxAn}` : `Moyenne ${minAn}–${maxAn}`;
+            }
+            return compact ? 'Moyenne' : 'Moyenne historique';
+        }
+        return String(anneeReference);
+    }
 
     function obtenirInfosTemporelles(data, annee) {
         const estAnneeEnCoursReelle = (Number(annee) === Number(anneeEnCoursDonnees));
@@ -64,7 +84,7 @@
         };
     }
 
-    function extraireSeriesMensuelles(data, anneeStr, nomCentrale) {
+    function extraireSerieUnique(data, anneeStr, nomCentrale) {
         const hist = data.historique_annuel && data.historique_annuel[String(anneeStr)];
         if (!hist) {
             return new Array(12).fill(0);
@@ -83,6 +103,25 @@
         return new Array(12).fill(0);
     }
 
+    function extraireSeriesMensuelles(data, anneeOrAvg, nomCentrale) {
+        if (anneeOrAvg === 'avg') {
+            const comps = anneesComparablesPour(anneeAnalysee);
+            if (comps.length === 0) {
+                return new Array(12).fill(0);
+            }
+            const sommes = new Array(12).fill(0);
+            comps.forEach((an) => {
+                const s = extraireSerieUnique(data, String(an), nomCentrale);
+                for (let m = 0; m < 12; m++) {
+                    sommes[m] += Number(s[m] || 0);
+                }
+            });
+            return sommes.map((val) => Number((val / comps.length).toFixed(3)));
+        }
+
+        return extraireSerieUnique(data, String(anneeOrAvg), nomCentrale);
+    }
+
     function calculerSerieCumulee(serieMensuelle, dernierMoisInclus = 11) {
         const cumul = [];
         let somme = 0;
@@ -99,7 +138,7 @@
 
     function formaterEvolution(valN, valRef) {
         if (!valRef || valRef <= 0) {
-            return { textePct: 'N/A', texteDiff: '--', classe: 'evol-neutral' };
+            return { textePct: 'N/A', texteDiff: '--', classe: 'evol-neutral', pctNum: -Infinity };
         }
         const diff = valN - valRef;
         const pct = (diff / valRef) * 100;
@@ -108,7 +147,8 @@
         return {
             textePct: `${signe}${formatNum1(pct)} %`,
             texteDiff: `${signe}${formatNumFr(diff)} TWh`,
-            classe
+            classe,
+            pctNum: pct
         };
     }
 
@@ -136,7 +176,9 @@
             }
 
             const refParDefaut = Number(anneeAnalysee) - 1;
-            if (Number(anneeReference) !== refParDefaut) {
+            if (anneeReference === 'avg') {
+                url.searchParams.set('ref', 'avg');
+            } else if (Number(anneeReference) !== refParDefaut) {
                 url.searchParams.set('ref', String(anneeReference));
             } else {
                 url.searchParams.delete('ref');
@@ -156,7 +198,7 @@
         }
     }
 
-    function appliquerParamsUrlInitial(data, nomsCentrales, anneesDispos) {
+    function appliquerParamsUrlInitial(nomsCentrales, anneesDispos) {
         try {
             const params = new URLSearchParams(window.location.search);
 
@@ -173,9 +215,14 @@
                 anneeAnalysee = paramAnnee;
             }
 
-            const paramRef = Number(params.get('ref'));
-            if (paramRef && anneesDispos.includes(paramRef) && paramRef !== anneeAnalysee) {
-                anneeReference = paramRef;
+            const paramRefStr = params.get('ref');
+            if (paramRefStr === 'avg' && anneesDispos.length >= 3) {
+                anneeReference = 'avg';
+            } else {
+                const paramRef = Number(paramRefStr);
+                if (paramRef && anneesDispos.includes(paramRef) && paramRef !== anneeAnalysee) {
+                    anneeReference = paramRef;
+                }
             }
 
             const paramMode = params.get('mode');
@@ -188,8 +235,16 @@
     }
 
     function synchroniserBoutonsMode() {
-        document.querySelectorAll('.mode-btn').forEach((btn) => {
+        document.querySelectorAll('.chart-controls-grp .mode-btn').forEach((btn) => {
             const actif = btn.getAttribute('data-mode') === modeGraphique;
+            btn.classList.toggle('active', actif);
+            btn.setAttribute('aria-pressed', String(actif));
+        });
+    }
+
+    function synchroniserBoutonsTriClassement() {
+        document.querySelectorAll('[data-rank-sort]').forEach((btn) => {
+            const actif = btn.getAttribute('data-rank-sort') === modeTriClassement;
             btn.classList.toggle('active', actif);
             btn.setAttribute('aria-pressed', String(actif));
         });
@@ -207,16 +262,16 @@
         const centralesMap = data.production_par_centrale_twh || histCours.production_par_centrale_twh || {};
         const nomsCentrales = Object.keys(centralesMap).sort((a, b) => a.localeCompare(b, 'fr'));
 
-        const anneesDispos = (data.annees_disponibles || Object.keys(data.historique_annuel || {}))
+        anneesDisponiblesCache = (data.annees_disponibles || Object.keys(data.historique_annuel || {}))
             .map(Number)
             .sort((a, b) => b - a);
 
         if (!selecteursInitialises) {
-            appliquerParamsUrlInitial(data, nomsCentrales, anneesDispos);
+            appliquerParamsUrlInitial(nomsCentrales, anneesDisponiblesCache);
         }
 
-        if (!anneesDispos.includes(Number(anneeAnalysee))) {
-            anneeAnalysee = anneesDispos[0] || new Date().getFullYear();
+        if (!anneesDisponiblesCache.includes(Number(anneeAnalysee))) {
+            anneeAnalysee = anneesDisponiblesCache[0] || new Date().getFullYear();
         }
 
         selectCentrale.innerHTML = '<option value="">⚡ France entière (Toutes les centrales)</option>';
@@ -230,7 +285,7 @@
 
         function rafraichirOptionsAnnees() {
             selectAnneeAnalysee.innerHTML = '';
-            anneesDispos.forEach((an) => {
+            anneesDisponiblesCache.forEach((an) => {
                 const opt = document.createElement('option');
                 opt.value = an;
                 opt.textContent = `${an}${Number(an) === Number(anneeEnCoursDonnees) ? ' (en cours)' : ''}`;
@@ -239,9 +294,11 @@
             });
 
             selectAnneeRef.innerHTML = '';
-            const anneesComparables = anneesDispos.filter((an) => Number(an) !== Number(anneeAnalysee));
+            const anneesComparables = anneesComparablesPour(anneeAnalysee);
 
-            if (!anneesComparables.includes(Number(anneeReference))) {
+            if (anneeReference === 'avg' && anneesComparables.length < 2) {
+                anneeReference = anneesComparables[0] || (Number(anneeAnalysee) - 1);
+            } else if (anneeReference !== 'avg' && !anneesComparables.includes(Number(anneeReference))) {
                 const ideal = Number(anneeAnalysee) - 1;
                 anneeReference = anneesComparables.includes(ideal)
                     ? ideal
@@ -250,15 +307,26 @@
 
             anneesComparables.forEach((an) => {
                 const opt = document.createElement('option');
-                opt.value = an;
+                opt.value = String(an);
                 opt.textContent = `${an}`;
-                if (Number(an) === Number(anneeReference)) opt.selected = true;
+                if (anneeReference !== 'avg' && Number(an) === Number(anneeReference)) opt.selected = true;
                 selectAnneeRef.appendChild(opt);
             });
+
+            if (anneesComparables.length >= 2) {
+                const minAn = Math.min(...anneesComparables);
+                const maxAn = Math.max(...anneesComparables);
+                const optAvg = document.createElement('option');
+                optAvg.value = 'avg';
+                optAvg.textContent = `Moyenne (${minAn}–${maxAn})`;
+                if (anneeReference === 'avg') optAvg.selected = true;
+                selectAnneeRef.appendChild(optAvg);
+            }
         }
 
         rafraichirOptionsAnnees();
         synchroniserBoutonsMode();
+        synchroniserBoutonsTriClassement();
 
         if (!selecteursInitialises) {
             selecteursInitialises = true;
@@ -279,7 +347,8 @@
             });
 
             selectAnneeRef.addEventListener('change', (e) => {
-                anneeReference = Number(e.target.value);
+                const val = e.target.value;
+                anneeReference = val === 'avg' ? 'avg' : Number(val);
                 mettreAJourAffichageTitres();
                 synchroniserUrlStats();
                 rafraichirVueStatistiques();
@@ -295,12 +364,25 @@
                 });
             }
 
-            document.querySelectorAll('.mode-btn').forEach((btn) => {
+            document.querySelectorAll('.chart-controls-grp .mode-btn').forEach((btn) => {
                 btn.addEventListener('click', () => {
                     modeGraphique = btn.getAttribute('data-mode') || 'mensuel';
                     synchroniserBoutonsMode();
                     synchroniserUrlStats();
                     rafraichirVueStatistiques();
+                });
+            });
+
+            document.querySelectorAll('[data-rank-sort]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    modeTriClassement = btn.getAttribute('data-rank-sort') || 'evol';
+                    synchroniserBoutonsTriClassement();
+                    if (donneesGlobales) {
+                        remplirClassementCentrales(
+                            donneesGlobales,
+                            obtenirInfosTemporelles(donneesGlobales, anneeAnalysee)
+                        );
+                    }
                 });
             });
 
@@ -333,7 +415,9 @@
     }
 
     function mettreAJourAffichageTitres() {
-        const titre = `Statistiques ${anneeAnalysee} vs ${anneeReference}`;
+        const refTxt = libelleReference(false);
+        const refCompact = libelleReference(true);
+        const titre = `Statistiques ${anneeAnalysee} vs ${refTxt}`;
         document.title = `${titre} — Production nucléaire française`;
 
         const h1El = document.getElementById('stats-titre-annee');
@@ -343,7 +427,10 @@
         if (thN) thN.textContent = `${anneeAnalysee} (TWh)`;
 
         const thRef = document.getElementById('th-annee-n1');
-        if (thRef) thRef.textContent = `${anneeReference} (TWh)`;
+        if (thRef) thRef.textContent = `${refCompact} (TWh)`;
+
+        const rankTitle = document.getElementById('ranking-section-title');
+        if (rankTitle) rankTitle.textContent = `Classement des centrales (${anneeAnalysee} vs ${refCompact})`;
 
         mettreAJourLegende();
     }
@@ -351,16 +438,17 @@
     function mettreAJourLegende() {
         const legendeEl = document.getElementById('chart-legend');
         if (!legendeEl) return;
+        const refCompact = libelleReference(true);
 
         if (modeGraphique === 'ecarts') {
             legendeEl.innerHTML = `
                 <span class="legend-item">
                     <span class="legend-swatch-pos"></span>
-                    <span>Surplus ${anneeAnalysee} vs ${anneeReference}</span>
+                    <span>Surplus ${anneeAnalysee} vs ${refCompact}</span>
                 </span>
                 <span class="legend-item">
                     <span class="legend-swatch-neg"></span>
-                    <span>Déficit ${anneeAnalysee} vs ${anneeReference}</span>
+                    <span>Déficit ${anneeAnalysee} vs ${refCompact}</span>
                 </span>
             `;
         } else {
@@ -371,7 +459,7 @@
                 </span>
                 <span class="legend-item">
                     <span class="legend-line legend-line-prev"></span>
-                    <span>Année ${anneeReference}</span>
+                    <span>${anneeReference === 'avg' ? refCompact : `Année ${anneeReference}`}</span>
                 </span>
             `;
         }
@@ -379,9 +467,61 @@
 
     function mettreAJourKPIs(serieN, serieRef, infosTemp) {
         const { moisActifIdx, dernierMoisRevoluIdx, estAnneeComplete, joursDansMoisEnCours } = infosTemp;
-        const aMoisRevolu = (dernierMoisRevoluIdx >= 0);
-        const limiteComparaison = aMoisRevolu ? dernierMoisRevoluIdx : moisActifIdx;
+        const estJanvierEnCours = !estAnneeComplete && dernierMoisRevoluIdx < 0;
+        const refCompact = libelleReference(true);
+        const total12MoisRef = serieRef.reduce((acc, v) => acc + (v || 0), 0);
 
+        const evolPctEl = document.getElementById('kpi-evol-pct');
+        const extraOngoingEl = document.getElementById('kpi-extra-ongoing');
+        const projEl = document.getElementById('kpi-projection');
+        const partBadgeEl = document.getElementById('perimetre-part-badge');
+        const progressBar = document.getElementById('kpi-progress-bar');
+
+        if (estJanvierEnCours) {
+            const valJanvN = serieN[0] || 0;
+            const valJanvRef = serieRef[0] || 0;
+
+            document.getElementById('kpi-title-cumul-n').textContent = `Cumul ${anneeAnalysee} (Janvier en cours — ${joursDansMoisEnCours} j)`;
+            document.getElementById('kpi-val-cumul-n').innerHTML = `${formatNumFr(valJanvN)}<span class="kpi-unit">TWh</span>`;
+
+            evolPctEl.textContent = 'Mois en cours';
+            evolPctEl.className = 'evol-pill evol-neutral';
+            document.getElementById('kpi-evol-diff').textContent = `Janvier ${refCompact} complet : ${formatNumFr(valJanvRef)} TWh`;
+
+            if (extraOngoingEl) extraOngoingEl.textContent = '';
+            if (projEl) projEl.hidden = true;
+
+            document.getElementById('kpi-title-ref-n1').textContent = `Référence ${refCompact} (Janvier complet)`;
+            document.getElementById('kpi-val-comparable-n1').innerHTML = `${formatNumFr(valJanvRef)}<span class="kpi-unit">TWh</span>`;
+            document.getElementById('kpi-val-total-n1').textContent = `Total annuel complet ${refCompact} (12 mois) : ${formatNumFr(total12MoisRef)} TWh`;
+
+            if (progressBar) {
+                const pct = total12MoisRef > 0 ? Math.min(100, (valJanvN / total12MoisRef) * 100) : 0;
+                progressBar.style.width = `${pct.toFixed(1)}%`;
+            }
+
+            document.getElementById('kpi-title-moyenne').textContent = `Moyenne mensuelle ${anneeAnalysee}`;
+            document.getElementById('kpi-val-moyenne-n').innerHTML = `--<span class="kpi-unit">TWh / mois</span>`;
+            document.getElementById('kpi-sub-record').textContent = `Disponible dès février ${anneeAnalysee}`;
+
+            if (partBadgeEl && donneesGlobales) {
+                if (centraleChoisie) {
+                    const serieFranceN = extraireSeriesMensuelles(donneesGlobales, String(anneeAnalysee), '');
+                    const cumulFrance = serieFranceN[0] || 0;
+                    if (cumulFrance > 0) {
+                        partBadgeEl.textContent = `${formatNum1((valJanvN / cumulFrance) * 100)} % du parc national`;
+                        partBadgeEl.hidden = false;
+                    } else {
+                        partBadgeEl.hidden = true;
+                    }
+                } else {
+                    partBadgeEl.hidden = true;
+                }
+            }
+            return;
+        }
+
+        const limiteComparaison = estAnneeComplete ? 11 : dernierMoisRevoluIdx;
         let cumulNRevolu = 0;
         let cumulRefComparable = 0;
         for (let m = 0; m <= limiteComparaison; m++) {
@@ -389,22 +529,18 @@
             cumulRefComparable += (serieRef[m] || 0);
         }
 
-        const total12MoisRef = serieRef.reduce((acc, v) => acc + (v || 0), 0);
         const evol = formaterEvolution(cumulNRevolu, cumulRefComparable);
-
         const labelPeriode = estAnneeComplete
             ? '12 mois complets'
-            : (aMoisRevolu ? `Janv. – ${MOIS_COURTS[dernierMoisRevoluIdx]}` : 'Janvier en cours');
+            : `Janv. – ${MOIS_COURTS[dernierMoisRevoluIdx]}`;
 
         document.getElementById('kpi-title-cumul-n').textContent = `Cumul ${anneeAnalysee} (${labelPeriode})`;
         document.getElementById('kpi-val-cumul-n').innerHTML = `${formatNumFr(cumulNRevolu)}<span class="kpi-unit">TWh</span>`;
 
-        const evolPctEl = document.getElementById('kpi-evol-pct');
         evolPctEl.textContent = evol.textePct;
         evolPctEl.className = `evol-pill ${evol.classe}`;
-        document.getElementById('kpi-evol-diff').textContent = `${evol.texteDiff} vs ${anneeReference} (même période)`;
+        document.getElementById('kpi-evol-diff').textContent = `${evol.texteDiff} vs ${refCompact} (même période)`;
 
-        const extraOngoingEl = document.getElementById('kpi-extra-ongoing');
         if (extraOngoingEl) {
             if (!estAnneeComplete && moisActifIdx > dernierMoisRevoluIdx) {
                 const valMoisEnCours = serieN[moisActifIdx] || 0;
@@ -414,9 +550,7 @@
             }
         }
 
-        // Projection indicative de fin d'année (année en cours avec >= 2 mois révolus)
         const nbMoisComplets = estAnneeComplete ? 12 : Math.max(0, dernierMoisRevoluIdx + 1);
-        const projEl = document.getElementById('kpi-projection');
         if (projEl) {
             if (!estAnneeComplete && nbMoisComplets >= 2 && cumulRefComparable > 0 && total12MoisRef > 0) {
                 const projection = total12MoisRef * (cumulNRevolu / cumulRefComparable);
@@ -427,8 +561,6 @@
             }
         }
 
-        // Part de la centrale dans le parc national sur la période comparable
-        const partBadgeEl = document.getElementById('perimetre-part-badge');
         if (partBadgeEl && donneesGlobales) {
             if (centraleChoisie) {
                 const serieFranceN = extraireSeriesMensuelles(donneesGlobales, String(anneeAnalysee), '');
@@ -448,18 +580,16 @@
             }
         }
 
-        document.getElementById('kpi-title-ref-n1').textContent = `Référence ${anneeReference} (${labelPeriode})`;
+        document.getElementById('kpi-title-ref-n1').textContent = `Référence ${refCompact} (${labelPeriode})`;
         document.getElementById('kpi-val-comparable-n1').innerHTML = `${formatNumFr(cumulRefComparable)}<span class="kpi-unit">TWh</span>`;
-        document.getElementById('kpi-val-total-n1').textContent = `Total annuel complet ${anneeReference} (12 mois) : ${formatNumFr(total12MoisRef)} TWh`;
+        document.getElementById('kpi-val-total-n1').textContent = `Total annuel complet ${refCompact} (12 mois) : ${formatNumFr(total12MoisRef)} TWh`;
 
         const pctTotalRef = total12MoisRef > 0 ? Math.min(100, (cumulNRevolu / total12MoisRef) * 100) : 0;
-        const progressBar = document.getElementById('kpi-progress-bar');
         if (progressBar) {
             progressBar.style.width = `${pctTotalRef.toFixed(1)}%`;
         }
 
-        const diviseurMoyenne = Math.max(1, nbMoisComplets);
-        const moyenneMensuelleN = cumulNRevolu / diviseurMoyenne;
+        const moyenneMensuelleN = cumulNRevolu / Math.max(1, nbMoisComplets);
 
         let maxVal = -1;
         let maxMoisIdx = 0;
@@ -479,9 +609,10 @@
     function mettreAJourBandeauSurvol(moisIdx, serieAfficheeN, serieAfficheeRef, infosTemp) {
         const banner = document.getElementById('chart-hover-banner');
         if (!banner) return;
+        const refCompact = libelleReference(true);
 
         if (moisIdx === null || moisIdx < 0 || moisIdx > 11) {
-            banner.innerHTML = `Survolez ou sélectionnez un mois pour comparer <strong>${anneeAnalysee}</strong> et <strong>${anneeReference}</strong>.`;
+            banner.innerHTML = `Survolez ou sélectionnez un mois pour comparer <strong>${anneeAnalysee}</strong> et <strong>${refCompact}</strong>.`;
             return;
         }
 
@@ -495,7 +626,7 @@
         if (moisIdx > infosTemp.moisActifIdx || valN === null) {
             banner.innerHTML = `
                 <strong>${nomMois}</strong> (${typeLabel}) —
-                <span class="banner-n1">${anneeReference} : <strong>${formatNumFr(valRef)} TWh</strong></span> ·
+                <span class="banner-n1">${refCompact} : <strong>${formatNumFr(valRef)} TWh</strong></span> ·
                 <span class="banner-future">${anneeAnalysee} : <em>Mois à venir</em></span>
             `;
             return;
@@ -506,7 +637,7 @@
             banner.innerHTML = `
                 <strong>${nomMois}</strong> (${typeLabel}) —
                 <span class="banner-n">${anneeAnalysee} : <strong>${formatNumFr(valN)} TWh</strong> (partiel, ${infosTemp.joursDansMoisEnCours} j)</span> ·
-                <span class="banner-n1">${anneeReference} (mois complet) : <strong>${formatNumFr(valRef)} TWh</strong></span>
+                <span class="banner-n1">${refCompact} (mois complet) : <strong>${formatNumFr(valRef)} TWh</strong></span>
                 <span class="evol-pill evol-neutral">Mois en cours de consolidation</span>
             `;
             return;
@@ -516,7 +647,7 @@
         banner.innerHTML = `
             <strong>${nomMois}</strong> (${typeLabel}) —
             <span class="banner-n">${anneeAnalysee} : <strong>${formatNumFr(valN)} TWh</strong></span> vs
-            <span class="banner-n1">${anneeReference} : <strong>${formatNumFr(valRef)} TWh</strong></span>
+            <span class="banner-n1">${refCompact} : <strong>${formatNumFr(valRef)} TWh</strong></span>
             <span class="evol-pill ${evol.classe}">${evol.textePct} (${evol.texteDiff})</span>
         `;
     }
@@ -585,6 +716,7 @@
         if (!wrapper) return;
 
         const { moisActifIdx, dernierMoisRevoluIdx, estAnneeComplete } = infosTemp;
+        const refCompact = libelleReference(true);
 
         const serieN = modeGraphique === 'cumule'
             ? calculerSerieCumulee(serieMensuelleN, moisActifIdx)
@@ -685,13 +817,13 @@
                     data-month="${m}"
                     tabindex="0"
                     role="button"
-                    aria-label="${MOIS_LONGS[m]} : ${serieN[m] !== null ? `${formatNumFr(serieN[m])} TWh en ${anneeAnalysee}` : 'Mois à venir'} contre ${formatNumFr(serieRef[m])} TWh en ${anneeReference}"
+                    aria-label="${MOIS_LONGS[m]} : ${serieN[m] !== null ? `${formatNumFr(serieN[m])} TWh en ${anneeAnalysee}` : 'Mois à venir'} contre ${formatNumFr(serieRef[m])} TWh (${refCompact})"
                 />
             `;
         }
 
         wrapper.innerHTML = `
-            <svg viewBox="0 0 ${width} ${height}" class="stats-svg" role="img" aria-label="Courbe comparative de production sur 12 mois entre ${anneeAnalysee} et ${anneeReference}">
+            <svg viewBox="0 0 ${width} ${height}" class="stats-svg" role="img" aria-label="Courbe comparative de production sur 12 mois entre ${anneeAnalysee} et ${refCompact}">
                 <defs>
                     <linearGradient id="edfAreaGrad" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stop-color="#005BBB" stop-opacity="0.24" />
@@ -726,6 +858,8 @@
         if (!wrapper) return;
 
         const { moisActifIdx, dernierMoisRevoluIdx, estAnneeComplete } = infosTemp;
+        const refCompact = libelleReference(true);
+        const formaterLabelBarre = centraleChoisie ? formatNumFr : formatNum1;
 
         const ecarts = [];
         for (let m = 0; m < 12; m++) {
@@ -739,7 +873,7 @@
 
         const absVals = ecarts.filter((v) => v !== null).map(Math.abs);
         const maxAbs = Math.max(...absVals, 0.2);
-        const maxBound = Math.ceil(maxAbs * 1.2 * 10) / 10;
+        const maxBound = Math.ceil(maxAbs * 1.22 * 10) / 10;
 
         const width = 920;
         const height = 340;
@@ -786,7 +920,7 @@
 
                 barsHtml += `
                     <rect x="${(cx - barW / 2).toFixed(1)}" y="${rectY.toFixed(1)}" width="${barW.toFixed(1)}" height="${rectH.toFixed(1)}" rx="4" class="${classeBar}" data-month="${m}" />
-                    <text x="${cx.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" class="chart-bar-label">${signe}${formatNum1(delta)}</text>
+                    <text x="${cx.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" class="chart-bar-label">${signe}${formaterLabelBarre(delta)}</text>
                 `;
             } else if (!estAnneeComplete && m === moisActifIdx) {
                 barsHtml += `
@@ -816,7 +950,7 @@
         }
 
         wrapper.innerHTML = `
-            <svg viewBox="0 0 ${width} ${height}" class="stats-svg" role="img" aria-label="Écarts mensuels de production entre ${anneeAnalysee} et ${anneeReference}">
+            <svg viewBox="0 0 ${width} ${height}" class="stats-svg" role="img" aria-label="Écarts mensuels de production entre ${anneeAnalysee} et ${refCompact}">
                 ${gridLinesHtml}
                 ${barsHtml}
                 ${hitZonesHtml}
@@ -873,14 +1007,16 @@
         const tfoot = document.getElementById('stats-table-foot');
         if (!tbody || !tfoot) return;
 
+        const refCompact = libelleReference(true);
         if (tableEl) {
-            tableEl.style.setProperty('--label-2', JSON.stringify(`${anneeReference} (TWh)`));
+            tableEl.style.setProperty('--label-2', JSON.stringify(`${refCompact} (TWh)`));
             tableEl.style.setProperty('--label-3', JSON.stringify(`${anneeAnalysee} (TWh)`));
             tableEl.style.setProperty('--label-4', '"Écart (TWh)"');
             tableEl.style.setProperty('--label-5', '"Évolution (%)"');
         }
 
         const { moisActifIdx, dernierMoisRevoluIdx, estAnneeComplete, joursDansMoisEnCours } = infosTemp;
+        const estJanvierEnCours = !estAnneeComplete && dernierMoisRevoluIdx < 0;
         let htmlLignes = '';
         let totalNRevolu = 0;
         let totalRefComparable = 0;
@@ -947,48 +1083,163 @@
             tr.addEventListener('mouseleave', desactiverSurvolMois);
         });
 
-        const labelCumulRevolu = estAnneeComplete
-            ? 'Total annuel complet (12 mois)'
-            : (dernierMoisRevoluIdx >= 0 ? `Total cumulé (Mois révolus : Janv. – ${MOIS_COURTS[dernierMoisRevoluIdx]})` : 'Janvier en cours');
-
-        const evolTotal = formaterEvolution(totalNRevolu, totalRefComparable);
-        let htmlFoot = `
-            <tr class="tfoot-row">
-                <th scope="row">${labelCumulRevolu}</th>
-                <td class="num-col">${formatNumFr(totalRefComparable)}</td>
-                <td class="num-col font-strong">${formatNumFr(totalNRevolu)}</td>
-                <td class="num-col ${evolTotal.classe}-text">${evolTotal.texteDiff}</td>
-                <td class="num-col"><span class="evol-pill ${evolTotal.classe}">${evolTotal.textePct}</span></td>
-            </tr>
-        `;
-
-        if (!estAnneeComplete && moisActifIdx > dernierMoisRevoluIdx) {
-            htmlFoot += `
+        let htmlFoot = '';
+        if (estJanvierEnCours) {
+            htmlFoot = `
+                <tr class="tfoot-row">
+                    <th scope="row">Janvier ${anneeAnalysee} en cours (${joursDansMoisEnCours} j)</th>
+                    <td class="num-col">${formatNumFr(serieRef[0] || 0)}</td>
+                    <td class="num-col font-strong">${formatNumFr(serieN[0] || 0)}</td>
+                    <td class="num-col text-muted-italic">Mois non clos</td>
+                    <td class="num-col"><span class="evol-pill evol-neutral">En cours</span></td>
+                </tr>
                 <tr class="tfoot-row-secondary">
-                    <th scope="row">Total provisoire ${anneeAnalysee} (avec mois en cours)</th>
+                    <th scope="row">Référence annuelle complète ${refCompact} (12 mois)</th>
                     <td class="num-col">${formatNumFr(totalRefComplet)}</td>
-                    <td class="num-col font-mono font-strong">${formatNumFr(totalNTotal)}</td>
-                    <td class="num-col text-muted-italic" colspan="2">Inclut ${MOIS_LONGS[moisActifIdx]} non clos</td>
+                    <td class="num-col text-muted-italic">—</td>
+                    <td class="num-col text-muted-italic" colspan="2">Année ${anneeAnalysee} en démarrage</td>
                 </tr>
             `;
         } else {
-            htmlFoot += `
-                <tr class="tfoot-row-secondary">
-                    <th scope="row">Total annuel complet ${anneeReference} (12 mois)</th>
-                    <td class="num-col">${formatNumFr(totalRefComplet)}</td>
-                    <td class="num-col font-strong">${formatNumFr(totalNTotal)}</td>
-                    <td class="num-col text-muted-italic" colspan="2">12 mois complets comparés</td>
+            const labelCumulRevolu = estAnneeComplete
+                ? 'Total annuel complet (12 mois)'
+                : `Total cumulé (Mois révolus : Janv. – ${MOIS_COURTS[dernierMoisRevoluIdx]})`;
+
+            const evolTotal = formaterEvolution(totalNRevolu, totalRefComparable);
+            htmlFoot = `
+                <tr class="tfoot-row">
+                    <th scope="row">${labelCumulRevolu}</th>
+                    <td class="num-col">${formatNumFr(totalRefComparable)}</td>
+                    <td class="num-col font-strong">${formatNumFr(totalNRevolu)}</td>
+                    <td class="num-col ${evolTotal.classe}-text">${evolTotal.texteDiff}</td>
+                    <td class="num-col"><span class="evol-pill ${evolTotal.classe}">${evolTotal.textePct}</span></td>
                 </tr>
             `;
+
+            if (!estAnneeComplete && moisActifIdx > dernierMoisRevoluIdx) {
+                htmlFoot += `
+                    <tr class="tfoot-row-secondary">
+                        <th scope="row">Total provisoire ${anneeAnalysee} (avec mois en cours)</th>
+                        <td class="num-col">${formatNumFr(totalRefComplet)}</td>
+                        <td class="num-col font-mono font-strong">${formatNumFr(totalNTotal)}</td>
+                        <td class="num-col text-muted-italic" colspan="2">Inclut ${MOIS_LONGS[moisActifIdx]} non clos</td>
+                    </tr>
+                `;
+            } else {
+                htmlFoot += `
+                    <tr class="tfoot-row-secondary">
+                        <th scope="row">Total annuel complet ${refCompact} (12 mois)</th>
+                        <td class="num-col">${formatNumFr(totalRefComplet)}</td>
+                        <td class="num-col font-strong">${formatNumFr(totalNTotal)}</td>
+                        <td class="num-col text-muted-italic" colspan="2">12 mois complets comparés</td>
+                    </tr>
+                `;
+            }
         }
 
         tfoot.innerHTML = htmlFoot;
+    }
+
+    function remplirClassementCentrales(data, infosTemp) {
+        const gridEl = document.getElementById('ranking-grid');
+        if (!gridEl) return;
+
+        const histCours = (data.historique_annuel && data.historique_annuel[String(anneeAnalysee)]) || {};
+        const centralesMap = data.production_par_centrale_twh || histCours.production_par_centrale_twh || {};
+        const nomsCentrales = Object.keys(centralesMap);
+        const { dernierMoisRevoluIdx, estAnneeComplete } = infosTemp;
+        const estJanvierEnCours = !estAnneeComplete && dernierMoisRevoluIdx < 0;
+        const limite = estJanvierEnCours ? 0 : (estAnneeComplete ? 11 : dernierMoisRevoluIdx);
+
+        const items = nomsCentrales.map((nom) => {
+            const sN = extraireSeriesMensuelles(data, String(anneeAnalysee), nom);
+            const sRef = extraireSeriesMensuelles(data, anneeReference, nom);
+            let cumulN = 0;
+            let cumulRef = 0;
+            for (let m = 0; m <= limite; m++) {
+                cumulN += (sN[m] || 0);
+                cumulRef += (sRef[m] || 0);
+            }
+            const evol = formaterEvolution(cumulN, cumulRef);
+            return { nom, cumulN, cumulRef, evol };
+        });
+
+        items.sort((a, b) => {
+            if (!estJanvierEnCours && modeTriClassement === 'evol') {
+                if (b.evol.pctNum !== a.evol.pctNum) {
+                    return b.evol.pctNum - a.evol.pctNum;
+                }
+            }
+            return b.cumulN - a.cumulN;
+        });
+
+        gridEl.innerHTML = '';
+        items.forEach((item, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ranking-item';
+            if (item.nom === centraleChoisie) {
+                btn.classList.add('is-selected');
+            }
+
+            const left = document.createElement('span');
+            left.className = 'ranking-left';
+
+            const pos = document.createElement('span');
+            pos.className = 'ranking-pos';
+            pos.textContent = `#${idx + 1}`;
+
+            const nom = document.createElement('span');
+            nom.className = 'ranking-name';
+            nom.textContent = item.nom;
+
+            left.appendChild(pos);
+            left.appendChild(nom);
+
+            const right = document.createElement('span');
+            right.className = 'ranking-right';
+
+            const twh = document.createElement('span');
+            twh.className = 'ranking-twh';
+            twh.textContent = `${formatNumFr(item.cumulN)} TWh`;
+
+            const pill = document.createElement('span');
+            if (estJanvierEnCours) {
+                pill.className = 'evol-pill evol-neutral';
+                pill.textContent = 'En cours';
+            } else {
+                pill.className = `evol-pill ${item.evol.classe}`;
+                pill.textContent = item.evol.textePct;
+            }
+
+            right.appendChild(twh);
+            right.appendChild(pill);
+
+            btn.appendChild(left);
+            btn.appendChild(right);
+
+            btn.addEventListener('click', () => {
+                centraleChoisie = item.nom;
+                const selectCentrale = document.getElementById('select-centrale');
+                if (selectCentrale) selectCentrale.value = item.nom;
+                mettreAJourAffichagePerimetre();
+                synchroniserUrlStats();
+                rafraichirVueStatistiques();
+                document.querySelector('.stats-filter-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+
+            gridEl.appendChild(btn);
+        });
     }
 
     function slugPerimetre() {
         return centraleChoisie
             ? centraleChoisie.toLowerCase().replace(/[^a-z0-9]+/g, '-')
             : 'france-entiere';
+    }
+
+    function slugReference() {
+        return anneeReference === 'avg' ? 'moyenne' : String(anneeReference);
     }
 
     function declencherTelechargement(blob, nomFichier) {
@@ -1006,11 +1257,13 @@
         if (!donneesGlobales) return;
 
         const infosTemp = obtenirInfosTemporelles(donneesGlobales, anneeAnalysee);
+        const estJanvierEnCours = !infosTemp.estAnneeComplete && infosTemp.dernierMoisRevoluIdx < 0;
         const serieN = extraireSeriesMensuelles(donneesGlobales, String(anneeAnalysee), centraleChoisie);
-        const serieRef = extraireSeriesMensuelles(donneesGlobales, String(anneeReference), centraleChoisie);
+        const serieRef = extraireSeriesMensuelles(donneesGlobales, anneeReference, centraleChoisie);
+        const refCompact = libelleReference(true);
 
         const lignes = [
-            ['Mois', `${anneeReference} (TWh)`, `${anneeAnalysee} (TWh)`, 'Ecart (TWh)', 'Evolution (%)', 'Statut'].join(';')
+            ['Mois', `${refCompact} (TWh)`, `${anneeAnalysee} (TWh)`, 'Ecart (TWh)', 'Evolution (%)', 'Statut'].join(';')
         ];
 
         let totalN = 0;
@@ -1034,12 +1287,14 @@
             }
         }
 
-        const evolTot = formaterEvolution(totalN, totalRef);
-        lignes.push(['Total mois revolus', formatNumFr(totalRef), formatNumFr(totalN), evolTot.texteDiff.replace(' TWh', ''), evolTot.textePct, 'Comparaison periode'].join(';'));
+        if (!estJanvierEnCours) {
+            const evolTot = formaterEvolution(totalN, totalRef);
+            lignes.push(['Total mois revolus', formatNumFr(totalRef), formatNumFr(totalN), evolTot.texteDiff.replace(' TWh', ''), evolTot.textePct, 'Comparaison periode'].join(';'));
+        }
 
         const contenu = `\uFEFF${lignes.join('\n')}`;
         const blob = new Blob([contenu], { type: 'text/csv;charset=utf-8;' });
-        declencherTelechargement(blob, `production-nucleaire-${slugPerimetre()}-${anneeAnalysee}-vs-${anneeReference}.csv`);
+        declencherTelechargement(blob, `production-nucleaire-${slugPerimetre()}-${anneeAnalysee}-vs-${slugReference()}.csv`);
     }
 
     function exporterSvg() {
@@ -1092,7 +1347,7 @@
 
         const xml = new XMLSerializer().serializeToString(clone);
         const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
-        declencherTelechargement(blob, `courbe-nucleaire-${slugPerimetre()}-${anneeAnalysee}-vs-${anneeReference}.svg`);
+        declencherTelechargement(blob, `courbe-nucleaire-${slugPerimetre()}-${anneeAnalysee}-vs-${slugReference()}.svg`);
     }
 
     function rafraichirVueStatistiques() {
@@ -1100,15 +1355,16 @@
 
         const infosTemp = obtenirInfosTemporelles(donneesGlobales, anneeAnalysee);
         const serieMensuelleN = extraireSeriesMensuelles(donneesGlobales, String(anneeAnalysee), centraleChoisie);
-        const serieMensuelleRef = extraireSeriesMensuelles(donneesGlobales, String(anneeReference), centraleChoisie);
+        const serieMensuelleRef = extraireSeriesMensuelles(donneesGlobales, anneeReference, centraleChoisie);
 
         mettreAJourKPIs(serieMensuelleN, serieMensuelleRef, infosTemp);
         dessinerGraphiqueSVG(serieMensuelleN, serieMensuelleRef, infosTemp);
         remplirTableauMensuel(serieMensuelleN, serieMensuelleRef, infosTemp);
+        remplirClassementCentrales(donneesGlobales, infosTemp);
     }
 
     function chargerStatistiques() {
-        fetch(`data_nucleaire_france.json?t=${Date.now()}`)
+        return fetch(`data_nucleaire_france.json?t=${Date.now()}`)
             .then((response) => {
                 if (!response.ok) throw new Error('Fichier JSON introuvable');
                 return response.json();
@@ -1142,6 +1398,7 @@
             });
     }
 
+    initialiserBoutonActualiser(chargerStatistiques);
     chargerStatistiques();
-    setInterval(chargerStatistiques, 14400000);
+    setInterval(chargerStatistiques, 7200000);
 })();

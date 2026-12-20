@@ -2,7 +2,7 @@ name: Actualisation horaire RTE
 
 on:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '17 */2 * * *'
   workflow_dispatch:
 
 env:
@@ -39,8 +39,8 @@ jobs:
           git config --global user.name 'github-actions[bot]'
           git config --global user.email 'github-actions[bot]@users.noreply.github.com'
           
-          # On cible uniquement notre fichier de données
-          git add data_nucleaire_france.json
+          # On cible uniquement nos fichiers de données
+          git add data_nucleaire_france.json live.json
           
           # 1. On tente de sauvegarder. Si la donnée est identique à l'heure précédente, 
           # le script s'arrête gentiment ici (exit 0) pour ne pas polluer l'historique.
