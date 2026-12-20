@@ -52,6 +52,7 @@
 }
 
 html {
+    background-color: #001A70;
     accent-color: var(--edf-mid-blue);
     scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
@@ -79,7 +80,9 @@ body {
     font-family: 'Inter', sans-serif;
     background-color: var(--bg-body);
     color: var(--text-main);
-    padding: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 0 0 env(safe-area-inset-bottom, 0px);
     margin: 0;
     line-height: 1.45;
     overflow-wrap: break-word;
@@ -97,8 +100,9 @@ body {
 
 /* Bandeau bleu pleine largeur & Navigation */
 .top-banner {
-    background: linear-gradient(135deg, #001A70 0%, #002B94 100%);
+    background: linear-gradient(180deg, #001A70 0%, #001A70 38%, #002483 100%);
     color: #fff;
+    padding-top: env(safe-area-inset-top, 0px);
     box-shadow: 0 4px 16px rgba(0, 26, 112, 0.2);
     border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
@@ -106,7 +110,7 @@ body {
 .top-banner-inner {
     max-width: 1200px;
     margin: 0 auto;
-    padding: clamp(14px, 2vw, 18px) clamp(14px, 3vw, 20px);
+    padding: clamp(14px, 2vw, 18px) max(clamp(14px, 3vw, 20px), env(safe-area-inset-right, 0px)) clamp(14px, 2vw, 18px) max(clamp(14px, 3vw, 20px), env(safe-area-inset-left, 0px));
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -2259,7 +2263,7 @@ dialog::backdrop {
     }
 
     .top-banner-inner {
-        padding: max(12px, env(safe-area-inset-top, 0px)) 12px 14px;
+        padding: 12px max(12px, env(safe-area-inset-right, 0px)) 14px max(12px, env(safe-area-inset-left, 0px));
         gap: 10px;
     }
 
