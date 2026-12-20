@@ -41,44 +41,51 @@
 
         <main>
             <!-- CONTRÔLES STATISTIQUES : SÉLECTION CENTRALE & INTERCOMPARAISON DES ANNÉES -->
-            <section class="stats-filter-card" aria-labelledby="filter-title">
-                <div class="stats-filter-header">
-                    <div class="stats-filter-title-grp">
-                        <h2 id="filter-title">Filtres &amp; Intercomparaison</h2>
-                        <span class="perimetre-badge" id="perimetre-badge">France entière</span>
-                        <span class="perimetre-part-badge" id="perimetre-part-badge" hidden></span>
-                    </div>
-                    <button type="button" class="btn-global-reset is-active" id="btn-reset-global" title="Réinitialiser pour afficher toutes les centrales">
-                        Vue Globale
-                    </button>
-                </div>
+            <section class="stats-filter-card" id="stats-filter-card" aria-labelledby="filter-title">
+                <button type="button" class="stats-mobile-filter-toggle" id="btn-mobile-stats-filters" aria-expanded="false" aria-controls="stats-filter-panel">
+                    <span class="stats-mobile-filter-summary" id="stats-mobile-filter-summary">France entière · Comparaison annuelle</span>
+                    <span class="stats-mobile-filter-action">Filtres <span class="stats-mobile-filter-chevron" aria-hidden="true">▾</span></span>
+                </button>
 
-                <div class="stats-selectors-row">
-                    <div class="stats-select-group stats-select-grow">
-                        <label for="select-centrale" class="stats-select-label">Centrale nucléaire :</label>
-                        <div class="select-wrapper">
-                            <select id="select-centrale" class="stats-select">
-                                <option value="">⚡ France entière (Toutes les centrales)</option>
-                            </select>
-                            <span class="select-arrow" aria-hidden="true">▼</span>
+                <div class="stats-filter-panel" id="stats-filter-panel">
+                    <div class="stats-filter-header">
+                        <div class="stats-filter-title-grp">
+                            <h2 id="filter-title">Filtres &amp; Intercomparaison</h2>
+                            <span class="perimetre-badge" id="perimetre-badge">France entière</span>
+                            <span class="perimetre-part-badge" id="perimetre-part-badge" hidden></span>
                         </div>
+                        <button type="button" class="btn-global-reset is-active" id="btn-reset-global" title="Réinitialiser pour afficher toutes les centrales">
+                            Vue Globale
+                        </button>
                     </div>
 
-                    <div class="stats-select-group">
-                        <label for="select-annee-analysee" class="stats-select-label">Année analysée :</label>
-                        <div class="select-wrapper">
-                            <select id="select-annee-analysee" class="stats-select stats-select-year">
-                            </select>
-                            <span class="select-arrow" aria-hidden="true">▼</span>
+                    <div class="stats-selectors-row">
+                        <div class="stats-select-group stats-select-grow">
+                            <label for="select-centrale" class="stats-select-label">Centrale nucléaire :</label>
+                            <div class="select-wrapper">
+                                <select id="select-centrale" class="stats-select">
+                                    <option value="">⚡ France entière (Toutes les centrales)</option>
+                                </select>
+                                <span class="select-arrow" aria-hidden="true">▼</span>
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="stats-select-group">
-                        <label for="select-annee-ref" class="stats-select-label">Comparer avec :</label>
-                        <div class="select-wrapper">
-                            <select id="select-annee-ref" class="stats-select stats-select-year">
-                            </select>
-                            <span class="select-arrow" aria-hidden="true">▼</span>
+                        <div class="stats-select-group">
+                            <label for="select-annee-analysee" class="stats-select-label">Année analysée :</label>
+                            <div class="select-wrapper">
+                                <select id="select-annee-analysee" class="stats-select stats-select-year">
+                                </select>
+                                <span class="select-arrow" aria-hidden="true">▼</span>
+                            </div>
+                        </div>
+
+                        <div class="stats-select-group">
+                            <label for="select-annee-ref" class="stats-select-label">Comparer avec :</label>
+                            <div class="select-wrapper">
+                                <select id="select-annee-ref" class="stats-select stats-select-year">
+                                </select>
+                                <span class="select-arrow" aria-hidden="true">▼</span>
+                            </div>
                         </div>
                     </div>
                 </div>

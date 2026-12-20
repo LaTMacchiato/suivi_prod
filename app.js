@@ -127,6 +127,52 @@
         }
     }
 
+    function aFiltresSecondairesActifs() {
+        return filtreStatut !== 'all' || modeTri !== 'prod';
+    }
+
+    function mettreAJourPastilleFiltresMobile() {
+        const toolbar = document.getElementById('parc-toolbar');
+        const pill = document.getElementById('btn-active-filters');
+        if (!pill) return;
+
+        const rechercheActive = Boolean(toolbar && toolbar.classList.contains('is-search-active'));
+        const filtresActifs = aFiltresSecondairesActifs();
+        pill.hidden = rechercheActive || !filtresActifs;
+
+        if (filtresActifs) {
+            if (filtreStatut !== 'all' && modeTri !== 'prod') {
+                pill.textContent = 'Filtres actifs';
+            } else if (filtreStatut !== 'all') {
+                pill.textContent = 'Filtre actif';
+            } else {
+                pill.textContent = 'Tri modifié';
+            }
+        }
+    }
+
+    function ouvrirRechercheMobile() {
+        const toolbar = document.getElementById('parc-toolbar');
+        if (toolbar) {
+            toolbar.classList.add('is-search-active');
+        }
+        mettreAJourPastilleFiltresMobile();
+    }
+
+    function fermerRechercheMobile(flouter = true) {
+        const toolbar = document.getElementById('parc-toolbar');
+        if (toolbar) {
+            toolbar.classList.remove('is-search-active');
+        }
+        if (flouter) {
+            const searchEl = document.getElementById('search-centrale');
+            if (searchEl && document.activeElement === searchEl) {
+                searchEl.blur();
+            }
+        }
+        mettreAJourPastilleFiltresMobile();
+    }
+
     function synchroniserBoutonToutDeplier() {
         const grid = document.getElementById('grid-centrales');
         const btn = document.getElementById('btn-toggle-all');
@@ -556,6 +602,7 @@
                     chip.classList.toggle('active', actif);
                     chip.setAttribute('aria-pressed', String(actif));
                 });
+                mettreAJourPastilleFiltresMobile();
                 afficherParc();
             });
 
@@ -604,13 +651,51 @@
             });
         }
 
+        const toolbar = document.getElementById('parc-toolbar');
         const searchEl = document.getElementById('search-centrale');
+        const btnDone = document.getElementById('btn-search-done');
+        const btnActiveFilters = document.getElementById('btn-active-filters');
+
         if (searchEl) {
+            searchEl.addEventListener('focus', ouvrirRechercheMobile);
             searchEl.addEventListener('input', (e) => {
                 termeRecherche = e.target.value || '';
+                ouvrirRechercheMobile();
                 afficherParc();
             });
         }
+
+        if (btnDone) {
+            btnDone.addEventListener('click', () => fermerRechercheMobile(true));
+        }
+
+        if (btnActiveFilters) {
+            btnActiveFilters.addEventListener('click', () => {
+                ouvrirRechercheMobile();
+                if (searchEl) searchEl.focus();
+            });
+        }
+
+        if (toolbar) {
+            toolbar.addEventListener('keydown', (e) => {
+                if (e.key !== 'Escape') return;
+                if (termeRecherche.trim() !== '') {
+                    termeRecherche = '';
+                    if (searchEl) searchEl.value = '';
+                    afficherParc();
+                } else {
+                    fermerRechercheMobile(true);
+                }
+            });
+        }
+
+        document.addEventListener('pointerdown', (e) => {
+            if (!toolbar || !toolbar.classList.contains('is-search-active')) return;
+            if (toolbar.contains(e.target)) return;
+            if (termeRecherche.trim() === '' && !aFiltresSecondairesActifs()) {
+                fermerRechercheMobile(false);
+            }
+        });
 
         document.querySelectorAll('.parc-filter-chips .filter-chip').forEach((chip) => {
             chip.addEventListener('click', () => {
@@ -620,6 +705,7 @@
                     c.classList.toggle('active', actif);
                     c.setAttribute('aria-pressed', String(actif));
                 });
+                mettreAJourPastilleFiltresMobile();
                 afficherParc();
             });
         });
@@ -628,9 +714,12 @@
         if (sortEl) {
             sortEl.addEventListener('change', (e) => {
                 modeTri = e.target.value || 'prod';
+                mettreAJourPastilleFiltresMobile();
                 afficherParc();
             });
         }
+
+        mettreAJourPastilleFiltresMobile();
 
         const basculerTout = (sourceBtn) => {
             const grid = document.getElementById('grid-centrales');

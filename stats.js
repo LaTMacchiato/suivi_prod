@@ -395,10 +395,26 @@
             if (btnExportCsv) {
                 btnExportCsv.addEventListener('click', exporterCsv);
             }
+
+            const btnMobileFilters = document.getElementById('btn-mobile-stats-filters');
+            const filterCard = document.getElementById('stats-filter-card');
+            if (btnMobileFilters && filterCard) {
+                btnMobileFilters.addEventListener('click', () => {
+                    const ouvert = filterCard.classList.toggle('is-filters-open');
+                    btnMobileFilters.setAttribute('aria-expanded', String(ouvert));
+                });
+            }
         }
 
         mettreAJourAffichagePerimetre();
         mettreAJourAffichageTitres();
+    }
+
+    function mettreAJourResumeFiltresMobile() {
+        const resumeEl = document.getElementById('stats-mobile-filter-summary');
+        if (!resumeEl) return;
+        const perimetre = centraleChoisie || 'France entière';
+        resumeEl.textContent = `${perimetre} · ${anneeAnalysee} vs ${libelleReference(true)}`;
     }
 
     function mettreAJourAffichagePerimetre() {
@@ -412,6 +428,7 @@
         if (btnReset) {
             btnReset.classList.toggle('is-active', !centraleChoisie);
         }
+        mettreAJourResumeFiltresMobile();
     }
 
     function mettreAJourAffichageTitres() {
@@ -432,6 +449,7 @@
         const rankTitle = document.getElementById('ranking-section-title');
         if (rankTitle) rankTitle.textContent = `Classement des centrales (${anneeAnalysee} vs ${refCompact})`;
 
+        mettreAJourResumeFiltresMobile();
         mettreAJourLegende();
     }
 

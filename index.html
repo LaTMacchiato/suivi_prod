@@ -78,9 +78,13 @@
             <section aria-labelledby="parc-section-title">
                 <h2 id="parc-section-title" class="sr-only">Centrales nucléaires du parc français</h2>
 
-                <div class="parc-toolbar" role="search" aria-label="Filtrer et trier les centrales">
-                    <div class="parc-toolbar-left">
+                <div class="parc-toolbar" id="parc-toolbar" role="search" aria-label="Filtrer et trier les centrales">
+                    <div class="parc-search-row">
                         <div class="parc-search-wrap">
+                            <svg class="parc-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8"/>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                            </svg>
                             <input
                                 type="search"
                                 id="search-centrale"
@@ -89,25 +93,30 @@
                                 aria-label="Rechercher une centrale ou un réacteur"
                             >
                         </div>
+                        <button type="button" class="btn-search-done" id="btn-search-done" aria-label="Fermer la recherche et les filtres">Fermer</button>
+                        <button type="button" class="parc-active-pill" id="btn-active-filters" hidden aria-label="Afficher les filtres actifs">Filtre actif</button>
+                    </div>
+
+                    <div class="parc-secondary-controls" id="parc-secondary-controls">
                         <div class="parc-filter-chips" role="group" aria-label="Filtrer par disponibilité">
                             <button type="button" class="filter-chip active" data-filter="all" aria-pressed="true">Toutes</button>
                             <button type="button" class="filter-chip" data-filter="full" aria-pressed="false">100 % en ligne</button>
                             <button type="button" class="filter-chip" data-filter="partial" aria-pressed="false">Arrêts en cours</button>
                         </div>
-                    </div>
 
-                    <div class="parc-toolbar-right">
-                        <span id="parc-count" class="parc-count" aria-live="polite"></span>
-                        <select id="sort-centrales" class="parc-sort-select" aria-label="Trier les centrales">
-                            <option value="prod">Tri : Production</option>
-                            <option value="power">Tri : Puissance en direct</option>
-                            <option value="name">Tri : Nom (A–Z)</option>
-                            <option value="avail">Tri : Disponibilité</option>
-                        </select>
-                        <button type="button" class="btn-toggle-all" id="btn-toggle-all" commandfor="grid-centrales" command="--toggle-all" aria-expanded="false">
-                            <span class="expand">Tout déplier</span>
-                            <span class="collapse">Tout replier</span>
-                        </button>
+                        <div class="parc-toolbar-right">
+                            <span id="parc-count" class="parc-count" aria-live="polite"></span>
+                            <select id="sort-centrales" class="parc-sort-select" aria-label="Trier les centrales">
+                                <option value="prod">Tri : Production</option>
+                                <option value="power">Tri : Puissance en direct</option>
+                                <option value="name">Tri : Nom (A–Z)</option>
+                                <option value="avail">Tri : Disponibilité</option>
+                            </select>
+                            <button type="button" class="btn-toggle-all" id="btn-toggle-all" commandfor="grid-centrales" command="--toggle-all" aria-expanded="false">
+                                <span class="expand">Tout déplier</span>
+                                <span class="collapse">Tout replier</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
