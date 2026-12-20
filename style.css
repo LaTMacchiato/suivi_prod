@@ -204,22 +204,6 @@ body {
     box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.25);
 }
 
-.top-banner .btn-refresh {
-    background: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    color: #fff;
-    box-shadow: none;
-}
-.top-banner .btn-refresh:hover {
-    background: rgba(255, 255, 255, 0.22);
-    border-color: rgba(255, 255, 255, 0.4);
-    color: #fff;
-}
-.top-banner .btn-refresh:focus-visible {
-    outline: 2px solid #fff;
-    outline-offset: 2px;
-}
-
 .header-left {
     display: flex;
     align-items: center;
@@ -310,43 +294,6 @@ h3 {
 .freshness-stale {
     background-color: var(--edf-orange);
     box-shadow: 0 0 0 3px var(--pill-orange-bg);
-}
-
-.btn-refresh {
-    background: var(--surface-card);
-    color: var(--edf-blue);
-    border: 1px solid var(--border);
-    border-radius: 99px;
-    width: 36px;
-    height: 36px;
-    padding: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
-    flex-shrink: 0;
-}
-.btn-refresh:hover {
-    border-color: var(--edf-light-blue);
-    background: var(--surface-hover);
-    color: var(--edf-mid-blue);
-}
-.btn-refresh:focus-visible {
-    outline: 2px solid var(--edf-light-blue);
-    outline-offset: 2px;
-}
-.btn-refresh:disabled {
-    opacity: 0.7;
-    cursor: wait;
-}
-.btn-refresh.is-spinning svg {
-    animation: refresh-spin 0.6s ease-in-out;
-}
-@keyframes refresh-spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
 }
 
 .kpi-sub-spacer {
@@ -2240,14 +2187,9 @@ dialog::backdrop {
     .stats-mobile-filter-toggle,
     .stats-select,
     .mode-btn,
-    .btn-refresh,
     .focus-select,
     .btn-search-done {
         min-block-size: 44px;
-    }
-
-    .btn-refresh {
-        min-inline-size: 44px;
     }
 
     .btn-zoom {

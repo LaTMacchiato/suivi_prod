@@ -4,7 +4,6 @@
         formatFr1,
         formatFr2,
         afficherDateMaj,
-        initialiserBoutonActualiser,
         creerUrl
     } = window.ProdCommon;
 
@@ -835,7 +834,6 @@
             });
     }
 
-    initialiserBoutonActualiser(chargerDonneesLive);
     chargerDonneesLive();
     setInterval(chargerDonneesLive, 7200000);
 })();

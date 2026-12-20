@@ -89,29 +89,6 @@
         el.appendChild(texte);
     }
 
-    function initialiserBoutonActualiser(callback) {
-        const btn = document.getElementById('btn-refresh-data');
-        if (!btn || typeof callback !== 'function') return;
-
-        let verrou = false;
-        btn.addEventListener('click', () => {
-            if (verrou) return;
-            verrou = true;
-            btn.classList.add('is-spinning');
-            btn.disabled = true;
-
-            Promise.resolve()
-                .then(() => callback())
-                .finally(() => {
-                    setTimeout(() => {
-                        btn.classList.remove('is-spinning');
-                        btn.disabled = false;
-                        verrou = false;
-                    }, 600);
-                });
-        });
-    }
-
     function creerUrl(cheminBase, paramsMap) {
         const params = new URLSearchParams();
         if (paramsMap) {
@@ -130,7 +107,6 @@
         formatFr1,
         formatFr2,
         afficherDateMaj,
-        initialiserBoutonActualiser,
         creerUrl
     };
 

@@ -2,8 +2,7 @@
     const {
         formatFr1,
         formatFr2,
-        afficherDateMaj,
-        initialiserBoutonActualiser
+        afficherDateMaj
     } = window.ProdCommon;
 
     const formatNumFr = formatFr2;
@@ -1512,7 +1511,6 @@
             });
     }
 
-    initialiserBoutonActualiser(chargerStatistiques);
     chargerStatistiques();
     setInterval(chargerStatistiques, 7200000);
 })();
