@@ -2053,9 +2053,7 @@ dialog::backdrop {
 
     .stats-table tbody th,
     .stats-table tfoot th {
-        position: sticky;
-        inset-block-start: 0;
-        z-index: 2;
+        position: static;
         background: var(--surface-subtle);
         border-bottom: 1px solid var(--border);
     }
