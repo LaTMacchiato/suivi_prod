@@ -96,24 +96,6 @@ body {
     padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-.ios-top-tint {
-    display: none;
-}
-
-@supports (-webkit-touch-callout: none) {
-    .ios-top-tint {
-        display: block;
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: max(2px, env(safe-area-inset-top, 0px));
-        background-color: #001A70;
-        z-index: 40;
-        pointer-events: none;
-    }
-}
-
 :where(a, code) {
     overflow-wrap: anywhere;
 }
