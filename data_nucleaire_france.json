@@ -11,90 +11,90 @@
     "2026",
     "2027"
   ],
-  "derniere_mise_a_jour": "01/01/2027 à 06:00",
-  "horodatage_fin_recherche": "2027-01-01T06:00:00+01:00",
-  "total_france_twh": 0.257,
+  "derniere_mise_a_jour": "01/01/2027 à 16:00",
+  "horodatage_fin_recherche": "2027-01-01T16:00:00+01:00",
+  "total_france_twh": 0.689,
   "nombre_centrales_actives": 18,
   "nombre_reacteurs_total": 57,
   "nombre_reacteurs_en_production": 45,
-  "puissance_totale_mw": 42113.0,
+  "puissance_totale_mw": 47675.0,
   "production_par_centrale_twh": {
-    "CATTENOM": 0.023,
-    "GRAVELINES": 0.02,
-    "TRICASTIN": 0.02,
-    "DAMPIERRE": 0.018,
-    "PALUEL": 0.017,
-    "BELLEVILLE": 0.016,
-    "CHINON": 0.016,
-    "CRUAS": 0.016,
-    "GOLFECH": 0.016,
-    "ST ALBAN": 0.016,
-    "BUGEY": 0.015,
-    "CHOOZ": 0.014,
-    "CIVAUX": 0.011,
-    "PENLY": 0.011,
-    "ST LAURENT": 0.01,
-    "FLAMANVILLE": 0.008,
-    "NOGENT": 0.008,
-    "BLAYAIS": 0.003
+    "CATTENOM": 0.057,
+    "TRICASTIN": 0.054,
+    "GRAVELINES": 0.053,
+    "PALUEL": 0.049,
+    "DAMPIERRE": 0.047,
+    "CRUAS": 0.043,
+    "ST ALBAN": 0.042,
+    "BELLEVILLE": 0.041,
+    "GOLFECH": 0.041,
+    "BUGEY": 0.04,
+    "CHINON": 0.04,
+    "CHOOZ": 0.039,
+    "CIVAUX": 0.032,
+    "PENLY": 0.032,
+    "ST LAURENT": 0.023,
+    "FLAMANVILLE": 0.021,
+    "NOGENT": 0.021,
+    "BLAYAIS": 0.015
   },
   "cache_brut_mwh": {
-    "BELLEVILLE 1": 7751.0,
-    "BELLEVILLE 2": 7769.0,
+    "BELLEVILLE 1": 20543.0,
+    "BELLEVILLE 2": 20636.0,
     "BLAYAIS 1": 0.0,
-    "BLAYAIS 2": 1904.0,
+    "BLAYAIS 2": 7324.0,
     "BLAYAIS 3": 0.0,
-    "BLAYAIS 4": 1588.0,
-    "BUGEY 2": 5445.0,
+    "BLAYAIS 4": 7924.0,
+    "BUGEY 2": 14520.0,
     "BUGEY 3": 0.0,
-    "BUGEY 4": 5230.0,
-    "BUGEY 5": 4740.0,
-    "CATTENOM 1": 7261.0,
-    "CATTENOM 2": 7602.0,
+    "BUGEY 4": 13913.0,
+    "BUGEY 5": 11410.0,
+    "CATTENOM 1": 19330.0,
+    "CATTENOM 2": 16952.0,
     "CATTENOM 3": 0.0,
-    "CATTENOM 4": 7682.0,
-    "CHINON 1": 4803.0,
+    "CATTENOM 4": 20451.0,
+    "CHINON 1": 13103.0,
     "CHINON 2": 0.0,
-    "CHINON 3": 5403.0,
-    "CHINON 4": 5440.0,
-    "CHOOZ 1": 8982.0,
-    "CHOOZ 2": 5424.0,
-    "CIVAUX 1": 9070.0,
-    "CIVAUX 2": 2291.0,
-    "CRUAS 1": 4972.0,
+    "CHINON 3": 12246.0,
+    "CHINON 4": 14406.0,
+    "CHOOZ 1": 23941.0,
+    "CHOOZ 2": 14570.0,
+    "CIVAUX 1": 24093.0,
+    "CIVAUX 2": 8045.0,
+    "CRUAS 1": 13497.0,
     "CRUAS 2": 0.0,
-    "CRUAS 3": 5518.0,
-    "CRUAS 4": 5526.0,
-    "DAMPIERRE 1": 1081.0,
-    "DAMPIERRE 2": 5588.0,
-    "DAMPIERRE 3": 5460.0,
-    "DAMPIERRE 4": 5387.0,
+    "CRUAS 3": 14689.0,
+    "CRUAS 4": 14712.0,
+    "DAMPIERRE 1": 2985.0,
+    "DAMPIERRE 2": 14828.0,
+    "DAMPIERRE 3": 14513.0,
+    "DAMPIERRE 4": 14267.0,
     "FLAMANVILLE 1": 0.0,
-    "FLAMANVILLE 2": 7755.0,
-    "GOLFECH 1": 7732.0,
-    "GOLFECH 2": 7837.0,
-    "GRAVELINES 1": 5297.0,
-    "GRAVELINES 2": 5386.0,
+    "FLAMANVILLE 2": 20674.0,
+    "GOLFECH 1": 20560.0,
+    "GOLFECH 2": 20840.0,
+    "GRAVELINES 1": 14126.0,
+    "GRAVELINES 2": 14369.0,
     "GRAVELINES 3": 0.0,
-    "GRAVELINES 4": 5666.0,
+    "GRAVELINES 4": 15109.0,
     "GRAVELINES 5": 0.0,
-    "GRAVELINES 6": 3359.0,
+    "GRAVELINES 6": 9863.0,
     "NOGENT 1": 0.0,
-    "NOGENT 2": 7791.0,
-    "PALUEL 1": 7661.0,
+    "NOGENT 2": 20649.0,
+    "PALUEL 1": 20302.0,
     "PALUEL 2": 0.0,
-    "PALUEL 3": 7729.0,
-    "PALUEL 4": 1753.0,
-    "PENLY 1": 7998.0,
-    "PENLY 2": 3085.0,
-    "ST ALBAN 1": 7956.0,
-    "ST ALBAN 2": 7797.0,
-    "ST LAURENT 1": 5238.0,
-    "ST LAURENT 2": 5071.0,
-    "TRICASTIN 1": 5017.0,
-    "TRICASTIN 2": 5585.0,
-    "TRICASTIN 3": 4226.0,
-    "TRICASTIN 4": 5616.0,
+    "PALUEL 3": 20402.0,
+    "PALUEL 4": 8003.0,
+    "PENLY 1": 21328.0,
+    "PENLY 2": 10481.0,
+    "ST ALBAN 1": 21216.0,
+    "ST ALBAN 2": 20817.0,
+    "ST LAURENT 1": 12088.0,
+    "ST LAURENT 2": 10624.0,
+    "TRICASTIN 1": 13386.0,
+    "TRICASTIN 2": 14895.0,
+    "TRICASTIN 3": 11009.0,
+    "TRICASTIN 4": 14976.0,
     "FLAMANVILLE 3": 0.0
   },
   "cache_statut": {
@@ -157,61 +157,61 @@
     "FLAMANVILLE 3": false
   },
   "cache_puissance_mw": {
-    "BELLEVILLE 1": 1286.0,
-    "BELLEVILLE 2": 1295.0,
+    "BELLEVILLE 1": 1275.0,
+    "BELLEVILLE 2": 1283.0,
     "BLAYAIS 1": 0.0,
-    "BLAYAIS 2": 187.0,
+    "BLAYAIS 2": 937.0,
     "BLAYAIS 3": 0.0,
-    "BLAYAIS 4": 400.0,
+    "BLAYAIS 4": 917.0,
     "BUGEY 2": 908.0,
     "BUGEY 3": 0.0,
-    "BUGEY 4": 872.0,
-    "BUGEY 5": 537.0,
-    "CATTENOM 1": 1211.0,
-    "CATTENOM 2": 1268.0,
+    "BUGEY 4": 864.0,
+    "BUGEY 5": 857.0,
+    "CATTENOM 1": 1206.0,
+    "CATTENOM 2": 1253.0,
     "CATTENOM 3": 0.0,
-    "CATTENOM 4": 1284.0,
-    "CHINON 1": 773.0,
+    "CATTENOM 4": 1273.0,
+    "CHINON 1": 856.0,
     "CHINON 2": 0.0,
-    "CHINON 3": 878.0,
-    "CHINON 4": 906.0,
-    "CHOOZ 1": 1497.0,
-    "CHOOZ 2": 902.0,
-    "CIVAUX 1": 1510.0,
-    "CIVAUX 2": 378.0,
-    "CRUAS 1": 804.0,
+    "CHINON 3": 899.0,
+    "CHINON 4": 897.0,
+    "CHOOZ 1": 1491.0,
+    "CHOOZ 2": 916.0,
+    "CIVAUX 1": 1502.0,
+    "CIVAUX 2": 1454.0,
+    "CRUAS 1": 855.0,
     "CRUAS 2": 0.0,
-    "CRUAS 3": 920.0,
-    "CRUAS 4": 921.0,
-    "DAMPIERRE 1": 181.0,
-    "DAMPIERRE 2": 930.0,
-    "DAMPIERRE 3": 910.0,
-    "DAMPIERRE 4": 896.0,
+    "CRUAS 3": 912.0,
+    "CRUAS 4": 914.0,
+    "DAMPIERRE 1": 239.0,
+    "DAMPIERRE 2": 923.0,
+    "DAMPIERRE 3": 905.0,
+    "DAMPIERRE 4": 887.0,
     "FLAMANVILLE 1": 0.0,
     "FLAMANVILLE 2": 1292.0,
-    "GOLFECH 1": 1287.0,
-    "GOLFECH 2": 1304.0,
-    "GRAVELINES 1": 884.0,
+    "GOLFECH 1": 1276.0,
+    "GOLFECH 2": 1295.0,
+    "GRAVELINES 1": 883.0,
     "GRAVELINES 2": 899.0,
     "GRAVELINES 3": 0.0,
-    "GRAVELINES 4": 945.0,
+    "GRAVELINES 4": 944.0,
     "GRAVELINES 5": 0.0,
-    "GRAVELINES 6": 497.0,
+    "GRAVELINES 6": 921.0,
     "NOGENT 1": 0.0,
-    "NOGENT 2": 1295.0,
-    "PALUEL 1": 1277.0,
+    "NOGENT 2": 1282.0,
+    "PALUEL 1": 1278.0,
     "PALUEL 2": 0.0,
-    "PALUEL 3": 1289.0,
-    "PALUEL 4": 283.0,
+    "PALUEL 3": 1271.0,
+    "PALUEL 4": 1235.0,
     "PENLY 1": 1333.0,
-    "PENLY 2": 510.0,
+    "PENLY 2": 1321.0,
     "ST ALBAN 1": 1326.0,
-    "ST ALBAN 2": 1300.0,
-    "ST LAURENT 1": 852.0,
-    "ST LAURENT 2": 594.0,
-    "TRICASTIN 1": 837.0,
+    "ST ALBAN 2": 1304.0,
+    "ST LAURENT 1": 873.0,
+    "ST LAURENT 2": 889.0,
+    "TRICASTIN 1": 836.0,
     "TRICASTIN 2": 931.0,
-    "TRICASTIN 3": 588.0,
+    "TRICASTIN 3": 927.0,
     "TRICASTIN 4": 936.0,
     "FLAMANVILLE 3": 0.0
   },
@@ -8275,10 +8275,10 @@
     "2027": {
       "complet": false,
       "backfill_q1_complet": true,
-      "dernier_horodatage": "2027-01-01T06:00:00+01:00",
-      "total_france_twh": 0.257,
+      "dernier_horodatage": "2027-01-01T16:00:00+01:00",
+      "total_france_twh": 0.689,
       "mensuel_france_twh": [
-        0.257,
+        0.689,
         0.0,
         0.0,
         0.0,
@@ -8292,28 +8292,28 @@
         0.0
       ],
       "production_par_centrale_twh": {
-        "CATTENOM": 0.023,
-        "GRAVELINES": 0.02,
-        "TRICASTIN": 0.02,
-        "DAMPIERRE": 0.018,
-        "PALUEL": 0.017,
-        "BELLEVILLE": 0.016,
-        "CHINON": 0.016,
-        "CRUAS": 0.016,
-        "GOLFECH": 0.016,
-        "ST ALBAN": 0.016,
-        "BUGEY": 0.015,
-        "CHOOZ": 0.014,
-        "CIVAUX": 0.011,
-        "PENLY": 0.011,
-        "ST LAURENT": 0.01,
-        "FLAMANVILLE": 0.008,
-        "NOGENT": 0.008,
-        "BLAYAIS": 0.003
+        "CATTENOM": 0.057,
+        "TRICASTIN": 0.054,
+        "GRAVELINES": 0.053,
+        "PALUEL": 0.049,
+        "DAMPIERRE": 0.047,
+        "CRUAS": 0.043,
+        "ST ALBAN": 0.042,
+        "BELLEVILLE": 0.041,
+        "GOLFECH": 0.041,
+        "BUGEY": 0.04,
+        "CHINON": 0.04,
+        "CHOOZ": 0.039,
+        "CIVAUX": 0.032,
+        "PENLY": 0.032,
+        "ST LAURENT": 0.023,
+        "FLAMANVILLE": 0.021,
+        "NOGENT": 0.021,
+        "BLAYAIS": 0.015
       },
       "mensuel_par_centrale_twh": {
         "BELLEVILLE": [
-          0.016,
+          0.041,
           0.0,
           0.0,
           0.0,
@@ -8327,20 +8327,6 @@
           0.0
         ],
         "BLAYAIS": [
-          0.003,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0,
-          0.0
-        ],
-        "BUGEY": [
           0.015,
           0.0,
           0.0,
@@ -8354,8 +8340,22 @@
           0.0,
           0.0
         ],
+        "BUGEY": [
+          0.04,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
         "CATTENOM": [
-          0.023,
+          0.057,
           0.0,
           0.0,
           0.0,
@@ -8369,7 +8369,7 @@
           0.0
         ],
         "CHINON": [
-          0.016,
+          0.04,
           0.0,
           0.0,
           0.0,
@@ -8383,7 +8383,7 @@
           0.0
         ],
         "CHOOZ": [
-          0.014,
+          0.039,
           0.0,
           0.0,
           0.0,
@@ -8397,7 +8397,7 @@
           0.0
         ],
         "CIVAUX": [
-          0.011,
+          0.032,
           0.0,
           0.0,
           0.0,
@@ -8411,7 +8411,7 @@
           0.0
         ],
         "CRUAS": [
-          0.016,
+          0.043,
           0.0,
           0.0,
           0.0,
@@ -8425,7 +8425,7 @@
           0.0
         ],
         "DAMPIERRE": [
-          0.018,
+          0.047,
           0.0,
           0.0,
           0.0,
@@ -8439,7 +8439,7 @@
           0.0
         ],
         "FLAMANVILLE": [
-          0.008,
+          0.021,
           0.0,
           0.0,
           0.0,
@@ -8453,7 +8453,7 @@
           0.0
         ],
         "GOLFECH": [
-          0.016,
+          0.041,
           0.0,
           0.0,
           0.0,
@@ -8467,7 +8467,7 @@
           0.0
         ],
         "GRAVELINES": [
-          0.02,
+          0.053,
           0.0,
           0.0,
           0.0,
@@ -8481,7 +8481,7 @@
           0.0
         ],
         "NOGENT": [
-          0.008,
+          0.021,
           0.0,
           0.0,
           0.0,
@@ -8495,7 +8495,7 @@
           0.0
         ],
         "PALUEL": [
-          0.017,
+          0.049,
           0.0,
           0.0,
           0.0,
@@ -8509,7 +8509,7 @@
           0.0
         ],
         "PENLY": [
-          0.011,
+          0.032,
           0.0,
           0.0,
           0.0,
@@ -8523,7 +8523,7 @@
           0.0
         ],
         "ST ALBAN": [
-          0.016,
+          0.042,
           0.0,
           0.0,
           0.0,
@@ -8537,7 +8537,7 @@
           0.0
         ],
         "ST LAURENT": [
-          0.01,
+          0.023,
           0.0,
           0.0,
           0.0,
@@ -8551,7 +8551,7 @@
           0.0
         ],
         "TRICASTIN": [
-          0.02,
+          0.054,
           0.0,
           0.0,
           0.0,
@@ -8566,67 +8566,67 @@
         ]
       },
       "cache_brut_mwh": {
-        "BELLEVILLE 1": 7751.0,
-        "BELLEVILLE 2": 7769.0,
+        "BELLEVILLE 1": 20543.0,
+        "BELLEVILLE 2": 20636.0,
         "BLAYAIS 1": 0.0,
-        "BLAYAIS 2": 1904.0,
+        "BLAYAIS 2": 7324.0,
         "BLAYAIS 3": 0.0,
-        "BLAYAIS 4": 1588.0,
-        "BUGEY 2": 5445.0,
+        "BLAYAIS 4": 7924.0,
+        "BUGEY 2": 14520.0,
         "BUGEY 3": 0.0,
-        "BUGEY 4": 5230.0,
-        "BUGEY 5": 4740.0,
-        "CATTENOM 1": 7261.0,
-        "CATTENOM 2": 7602.0,
+        "BUGEY 4": 13913.0,
+        "BUGEY 5": 11410.0,
+        "CATTENOM 1": 19330.0,
+        "CATTENOM 2": 16952.0,
         "CATTENOM 3": 0.0,
-        "CATTENOM 4": 7682.0,
-        "CHINON 1": 4803.0,
+        "CATTENOM 4": 20451.0,
+        "CHINON 1": 13103.0,
         "CHINON 2": 0.0,
-        "CHINON 3": 5403.0,
-        "CHINON 4": 5440.0,
-        "CHOOZ 1": 8982.0,
-        "CHOOZ 2": 5424.0,
-        "CIVAUX 1": 9070.0,
-        "CIVAUX 2": 2291.0,
-        "CRUAS 1": 4972.0,
+        "CHINON 3": 12246.0,
+        "CHINON 4": 14406.0,
+        "CHOOZ 1": 23941.0,
+        "CHOOZ 2": 14570.0,
+        "CIVAUX 1": 24093.0,
+        "CIVAUX 2": 8045.0,
+        "CRUAS 1": 13497.0,
         "CRUAS 2": 0.0,
-        "CRUAS 3": 5518.0,
-        "CRUAS 4": 5526.0,
-        "DAMPIERRE 1": 1081.0,
-        "DAMPIERRE 2": 5588.0,
-        "DAMPIERRE 3": 5460.0,
-        "DAMPIERRE 4": 5387.0,
+        "CRUAS 3": 14689.0,
+        "CRUAS 4": 14712.0,
+        "DAMPIERRE 1": 2985.0,
+        "DAMPIERRE 2": 14828.0,
+        "DAMPIERRE 3": 14513.0,
+        "DAMPIERRE 4": 14267.0,
         "FLAMANVILLE 1": 0.0,
-        "FLAMANVILLE 2": 7755.0,
-        "GOLFECH 1": 7732.0,
-        "GOLFECH 2": 7837.0,
-        "GRAVELINES 1": 5297.0,
-        "GRAVELINES 2": 5386.0,
+        "FLAMANVILLE 2": 20674.0,
+        "GOLFECH 1": 20560.0,
+        "GOLFECH 2": 20840.0,
+        "GRAVELINES 1": 14126.0,
+        "GRAVELINES 2": 14369.0,
         "GRAVELINES 3": 0.0,
-        "GRAVELINES 4": 5666.0,
+        "GRAVELINES 4": 15109.0,
         "GRAVELINES 5": 0.0,
-        "GRAVELINES 6": 3359.0,
+        "GRAVELINES 6": 9863.0,
         "NOGENT 1": 0.0,
-        "NOGENT 2": 7791.0,
-        "PALUEL 1": 7661.0,
+        "NOGENT 2": 20649.0,
+        "PALUEL 1": 20302.0,
         "PALUEL 2": 0.0,
-        "PALUEL 3": 7729.0,
-        "PALUEL 4": 1753.0,
-        "PENLY 1": 7998.0,
-        "PENLY 2": 3085.0,
-        "ST ALBAN 1": 7956.0,
-        "ST ALBAN 2": 7797.0,
-        "ST LAURENT 1": 5238.0,
-        "ST LAURENT 2": 5071.0,
-        "TRICASTIN 1": 5017.0,
-        "TRICASTIN 2": 5585.0,
-        "TRICASTIN 3": 4226.0,
-        "TRICASTIN 4": 5616.0,
+        "PALUEL 3": 20402.0,
+        "PALUEL 4": 8003.0,
+        "PENLY 1": 21328.0,
+        "PENLY 2": 10481.0,
+        "ST ALBAN 1": 21216.0,
+        "ST ALBAN 2": 20817.0,
+        "ST LAURENT 1": 12088.0,
+        "ST LAURENT 2": 10624.0,
+        "TRICASTIN 1": 13386.0,
+        "TRICASTIN 2": 14895.0,
+        "TRICASTIN 3": 11009.0,
+        "TRICASTIN 4": 14976.0,
         "FLAMANVILLE 3": 0.0
       },
       "cache_brut_mensuel_mwh": {
         "BELLEVILLE 1": [
-          7751.0,
+          20543.0,
           0.0,
           0.0,
           0.0,
@@ -8640,7 +8640,7 @@
           0.0
         ],
         "BELLEVILLE 2": [
-          7769.0,
+          20636.0,
           0.0,
           0.0,
           0.0,
@@ -8668,7 +8668,7 @@
           0.0
         ],
         "BLAYAIS 2": [
-          1904.0,
+          7324.0,
           0.0,
           0.0,
           0.0,
@@ -8696,7 +8696,7 @@
           0.0
         ],
         "BLAYAIS 4": [
-          1588.0,
+          7924.0,
           0.0,
           0.0,
           0.0,
@@ -8710,7 +8710,7 @@
           0.0
         ],
         "BUGEY 2": [
-          5445.0,
+          14520.0,
           0.0,
           0.0,
           0.0,
@@ -8738,7 +8738,7 @@
           0.0
         ],
         "BUGEY 4": [
-          5230.0,
+          13913.0,
           0.0,
           0.0,
           0.0,
@@ -8752,7 +8752,7 @@
           0.0
         ],
         "BUGEY 5": [
-          4740.0,
+          11410.0,
           0.0,
           0.0,
           0.0,
@@ -8766,7 +8766,7 @@
           0.0
         ],
         "CATTENOM 1": [
-          7261.0,
+          19330.0,
           0.0,
           0.0,
           0.0,
@@ -8780,7 +8780,7 @@
           0.0
         ],
         "CATTENOM 2": [
-          7602.0,
+          16952.0,
           0.0,
           0.0,
           0.0,
@@ -8808,7 +8808,7 @@
           0.0
         ],
         "CATTENOM 4": [
-          7682.0,
+          20451.0,
           0.0,
           0.0,
           0.0,
@@ -8822,7 +8822,7 @@
           0.0
         ],
         "CHINON 1": [
-          4803.0,
+          13103.0,
           0.0,
           0.0,
           0.0,
@@ -8850,7 +8850,7 @@
           0.0
         ],
         "CHINON 3": [
-          5403.0,
+          12246.0,
           0.0,
           0.0,
           0.0,
@@ -8864,7 +8864,7 @@
           0.0
         ],
         "CHINON 4": [
-          5440.0,
+          14406.0,
           0.0,
           0.0,
           0.0,
@@ -8878,7 +8878,7 @@
           0.0
         ],
         "CHOOZ 1": [
-          8982.0,
+          23941.0,
           0.0,
           0.0,
           0.0,
@@ -8892,7 +8892,7 @@
           0.0
         ],
         "CHOOZ 2": [
-          5424.0,
+          14570.0,
           0.0,
           0.0,
           0.0,
@@ -8906,7 +8906,7 @@
           0.0
         ],
         "CIVAUX 1": [
-          9070.0,
+          24093.0,
           0.0,
           0.0,
           0.0,
@@ -8920,7 +8920,7 @@
           0.0
         ],
         "CIVAUX 2": [
-          2291.0,
+          8045.0,
           0.0,
           0.0,
           0.0,
@@ -8934,7 +8934,7 @@
           0.0
         ],
         "CRUAS 1": [
-          4972.0,
+          13497.0,
           0.0,
           0.0,
           0.0,
@@ -8962,7 +8962,7 @@
           0.0
         ],
         "CRUAS 3": [
-          5518.0,
+          14689.0,
           0.0,
           0.0,
           0.0,
@@ -8976,7 +8976,7 @@
           0.0
         ],
         "CRUAS 4": [
-          5526.0,
+          14712.0,
           0.0,
           0.0,
           0.0,
@@ -8990,7 +8990,7 @@
           0.0
         ],
         "DAMPIERRE 1": [
-          1081.0,
+          2985.0,
           0.0,
           0.0,
           0.0,
@@ -9004,7 +9004,7 @@
           0.0
         ],
         "DAMPIERRE 2": [
-          5588.0,
+          14828.0,
           0.0,
           0.0,
           0.0,
@@ -9018,7 +9018,7 @@
           0.0
         ],
         "DAMPIERRE 3": [
-          5460.0,
+          14513.0,
           0.0,
           0.0,
           0.0,
@@ -9032,7 +9032,7 @@
           0.0
         ],
         "DAMPIERRE 4": [
-          5387.0,
+          14267.0,
           0.0,
           0.0,
           0.0,
@@ -9060,7 +9060,7 @@
           0.0
         ],
         "FLAMANVILLE 2": [
-          7755.0,
+          20674.0,
           0.0,
           0.0,
           0.0,
@@ -9074,7 +9074,7 @@
           0.0
         ],
         "GOLFECH 1": [
-          7732.0,
+          20560.0,
           0.0,
           0.0,
           0.0,
@@ -9088,7 +9088,7 @@
           0.0
         ],
         "GOLFECH 2": [
-          7837.0,
+          20840.0,
           0.0,
           0.0,
           0.0,
@@ -9102,7 +9102,7 @@
           0.0
         ],
         "GRAVELINES 1": [
-          5297.0,
+          14126.0,
           0.0,
           0.0,
           0.0,
@@ -9116,7 +9116,7 @@
           0.0
         ],
         "GRAVELINES 2": [
-          5386.0,
+          14369.0,
           0.0,
           0.0,
           0.0,
@@ -9144,7 +9144,7 @@
           0.0
         ],
         "GRAVELINES 4": [
-          5666.0,
+          15109.0,
           0.0,
           0.0,
           0.0,
@@ -9172,7 +9172,7 @@
           0.0
         ],
         "GRAVELINES 6": [
-          3359.0,
+          9863.0,
           0.0,
           0.0,
           0.0,
@@ -9200,7 +9200,7 @@
           0.0
         ],
         "NOGENT 2": [
-          7791.0,
+          20649.0,
           0.0,
           0.0,
           0.0,
@@ -9214,7 +9214,7 @@
           0.0
         ],
         "PALUEL 1": [
-          7661.0,
+          20302.0,
           0.0,
           0.0,
           0.0,
@@ -9242,7 +9242,7 @@
           0.0
         ],
         "PALUEL 3": [
-          7729.0,
+          20402.0,
           0.0,
           0.0,
           0.0,
@@ -9256,7 +9256,7 @@
           0.0
         ],
         "PALUEL 4": [
-          1753.0,
+          8003.0,
           0.0,
           0.0,
           0.0,
@@ -9270,7 +9270,7 @@
           0.0
         ],
         "PENLY 1": [
-          7998.0,
+          21328.0,
           0.0,
           0.0,
           0.0,
@@ -9284,7 +9284,7 @@
           0.0
         ],
         "PENLY 2": [
-          3085.0,
+          10481.0,
           0.0,
           0.0,
           0.0,
@@ -9298,7 +9298,7 @@
           0.0
         ],
         "ST ALBAN 1": [
-          7956.0,
+          21216.0,
           0.0,
           0.0,
           0.0,
@@ -9312,7 +9312,7 @@
           0.0
         ],
         "ST ALBAN 2": [
-          7797.0,
+          20817.0,
           0.0,
           0.0,
           0.0,
@@ -9326,7 +9326,7 @@
           0.0
         ],
         "ST LAURENT 1": [
-          5238.0,
+          12088.0,
           0.0,
           0.0,
           0.0,
@@ -9340,7 +9340,7 @@
           0.0
         ],
         "ST LAURENT 2": [
-          5071.0,
+          10624.0,
           0.0,
           0.0,
           0.0,
@@ -9354,7 +9354,7 @@
           0.0
         ],
         "TRICASTIN 1": [
-          5017.0,
+          13386.0,
           0.0,
           0.0,
           0.0,
@@ -9368,7 +9368,7 @@
           0.0
         ],
         "TRICASTIN 2": [
-          5585.0,
+          14895.0,
           0.0,
           0.0,
           0.0,
@@ -9382,7 +9382,7 @@
           0.0
         ],
         "TRICASTIN 3": [
-          4226.0,
+          11009.0,
           0.0,
           0.0,
           0.0,
@@ -9396,7 +9396,7 @@
           0.0
         ],
         "TRICASTIN 4": [
-          5616.0,
+          14976.0,
           0.0,
           0.0,
           0.0,
